@@ -177,24 +177,26 @@
     .floating-snacks-layer {
       position: fixed;
       inset: 0;
-      z-index: 1;
+      z-index: 25;
       pointer-events: none;
       overflow: hidden;
     }
     .float-snack {
       position: absolute;
-      font-size: 1.5rem;
-      opacity: 0.16;
+      font-size: 1.68rem;
+      opacity: 0.42;
       cursor: pointer;
       pointer-events: auto;
       user-select: none;
-      padding: 6px;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      padding: 8px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      transition: transform 0.16s ease, opacity 0.16s ease;
       animation: snackDrift var(--dur, 14s) ease-in-out infinite alternate;
     }
-    .float-snack:active {
-      transform: scale(1.35);
-      opacity: 0.65;
+    .float-snack:active,
+    .float-snack.tapped {
+      transform: scale(1.45) rotate(12deg);
+      opacity: 0.95;
     }
     @keyframes snackDrift {
       0% { transform: translateY(0px) rotate(-6deg); }
@@ -271,7 +273,8 @@
       padding: 13px 15px;
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68);
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
     }
     #fake-sys-notif.show {
       transform: translateX(-50%) translateY(0);
@@ -339,20 +342,51 @@
       color: var(--beige);
       cursor: pointer;
       flex-shrink: 0;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .audio-pill.playing {
+      border-color: var(--pink);
+      box-shadow: 0 0 16px rgba(255, 92, 147, 0.35);
     }
     .eq-bars {
       display: inline-flex;
       align-items: flex-end;
       gap: 2.5px;
-      height: 15px;
-      width: 18px;
+      height: 18px;
+      width: 24px;
     }
     .eq-bar {
       width: 3px;
       height: 3px;
       border-radius: 2px;
-      background: var(--pink-pastel);
-      transition: height 0.09s linear;
+      background: linear-gradient(180deg, var(--gold), var(--pink));
+    }
+
+    .live-eq-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(15, 15, 22, 0.72);
+      border: 1px solid rgba(255, 92, 147, 0.34);
+    }
+    .live-eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 20px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .live-eq-bar {
+      width: 4px;
+      height: 3px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--gold) 0%, var(--pink-pastel) 55%, var(--pink) 100%);
+      box-shadow: 0 0 6px rgba(255, 92, 147, 0.35);
     }
 
     @keyframes springPop {
@@ -1545,15 +1579,15 @@
     </svg>
   </div>
 
-  <!-- Confeti, Toasts & Notificación Falsa -->
+  <!-- Confeti, Toasts & Notificación Diaria -->
   <canvas id="confetti-canvas"></canvas>
   <div id="toast-container"></div>
-  <div id="fake-sys-notif" role="status" aria-live="polite">
+  <div id="fake-sys-notif" role="status" aria-live="polite" onclick="hideDailyNotification()">
     <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); font-weight:700; margin-bottom:4px;">
-      <span>🔒 TAI_2026 · ahora</span>
-      <span>•</span>
+      <span><span id="daily-notif-icon">🔒</span> TAI_2026 · ahora</span>
+      <span style="opacity:0.65;">✕</span>
     </div>
-    <div style="font-size:0.88rem; font-weight:700; color:var(--beige);">
+    <div id="daily-notif-text" style="font-size:0.88rem; font-weight:700; color:var(--beige); line-height:1.35;">
       No confíes tanto en tu TAI...
     </div>
   </div>
@@ -1567,6 +1601,7 @@
     <div class="admin-row">
       <span>Fecha:</span>
       <button class="admin-btn" data-simdate="" onclick="setSimDate(null)">Real</button>
+      <button class="admin-btn" data-simdate="2026-12-17T11:00:00-03:00" onclick="setSimDate('2026-12-17T11:00:00-03:00')">17 Dic</button>
       <button class="admin-btn" data-simdate="2026-12-18T11:00:00-03:00" onclick="setSimDate('2026-12-18T11:00:00-03:00')">18 Dic</button>
       <button class="admin-btn" data-simdate="2026-12-19T11:00:00-03:00" onclick="setSimDate('2026-12-19T11:00:00-03:00')">19 Dic</button>
       <button class="admin-btn" data-simdate="2026-12-20T11:00:00-03:00" onclick="setSimDate('2026-12-20T11:00:00-03:00')">20 Dic</button>
@@ -1582,6 +1617,7 @@
       <button class="admin-btn" onclick="FinalWrapped.open()">🎁 Wrapped Fin</button>
     </div>
     <div class="admin-row" style="margin-bottom:0;">
+      <button class="admin-btn" style="background:#7C3AED;" onclick="showDailyNotification(true)">🔔 Probar notif del día</button>
       <button class="admin-btn" style="background:#0D9488;" onclick="adminAutoCompleteCurrentGame()">⚡ Auto-completar juego</button>
       <button class="admin-btn" style="background:#2563EB;" onclick="adminResetChatDaily()">💬 Reset chat diario</button>
       <button class="admin-btn" style="background:#B91C1C;" onclick="adminResetAll()">🗑️ Resetear todo</button>
@@ -1624,7 +1660,7 @@
         <div style="display:flex; align-items:center; gap:10px;">
           <span id="init-slide-counter">1 / 5</span>
           <button class="audio-pill js-audio-pill" onclick="toggleSound()" aria-label="Sonido">
-            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
             <span class="js-sound-icon">🔇</span>
           </button>
         </div>
@@ -1781,7 +1817,7 @@
             </div>
           </div>
           <button class="audio-pill js-audio-pill" onclick="toggleSound()" aria-label="Sonido">
-            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
             <span class="js-sound-icon">🔇</span>
           </button>
         </div>
@@ -1798,6 +1834,16 @@
         <div class="mode-bar">
           <span id="hub-mode-label">🏖️ Modo Manija (Sáb y Dom)</span>
           <button class="mode-pill-btn" onclick="toggleWeekendModeFromHub()">Cambiar</button>
+        </div>
+
+        <div id="hub-live-eq" class="live-eq-strip hidden" aria-hidden="true">
+          <span style="font-size:0.72rem; font-weight:800; color:var(--pink-pastel); letter-spacing:0.03em;">♪ AUDIO EN VIVO</span>
+          <div class="live-eq-bars" id="hub-live-eq-bars">
+            <span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span>
+            <span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span>
+            <span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span>
+            <span class="live-eq-bar"></span><span class="live-eq-bar"></span>
+          </div>
         </div>
       </header>
 
@@ -1903,7 +1949,7 @@
         <div style="display:flex; align-items:center; gap:10px;">
           <span id="final-slide-counter">1 / 5</span>
           <button class="audio-pill js-audio-pill" onclick="toggleSound()" aria-label="Sonido">
-            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
             <span class="js-sound-icon">🔇</span>
           </button>
         </div>
@@ -2109,22 +2155,22 @@
       finalUnlocked: false,
       finalGuess: '',
       finalGuessTime: '',
-      fakeNotifShown: false,
+      lastNotifDate: '',
       suspects: buildDefaultSuspects(),
       chatHistory: [],
       lastChatDate: ''
     };
 
-    let state = loadState();
-    let soundEnabled = false;
-    let simulatedDateISO = null;
-    let regaloMode = new URLSearchParams(window.location.search).get('regalo') === '1';
-    let initSlideIdx = 0;
-    let suspectsFilter = 'all';
-    let editingNoteName = null;
-    let activeCleanup = null;
-    let currentGameAutoComplete = null;
-    let countdownTimer = null;
+    const DAILY_NOTIFICATIONS = {
+      '2026-12-17': { icon: '🌊', text: 'Como las olas del mar, las pistas van y vienen... atrapá la primera antes de que baje la marea.' },
+      '2026-12-18': { icon: '🌊', text: 'Como las olas del mar, las pistas van y vienen... hoy llegó una nueva a la orilla.' },
+      '2026-12-19': { icon: '🧭', text: 'Dato filosófico de sábado: a veces la respuesta está mucho más cerca de lo que uno busca.' },
+      '2026-12-20': { icon: '⏳', text: 'Domingo de calma antes de la tormenta. Se acerca el día y tu tablero ya va tomando forma.' },
+      '2026-12-21': { icon: '🔒', text: 'No confíes tanto en tu TAI...' },
+      '2026-12-22': { icon: '🌅', text: 'Se acerca el momento. Hoy la marea trae la última pieza para cerrar el expediente.' }
+    };
+    const POST_EVENT_NOTIFICATION = { icon: '✨', text: 'Todas las cartas están sobre la mesa. ¿Ya sabés quién fue tu TAI?' };
+    let dailyNotifTimer = null;
     let logoTaps = 0;
     let logoTimer = null;
     let snackTapCount = 0;
@@ -2145,6 +2191,17 @@
         return { ...DEFAULT_STATE, suspects: buildDefaultSuspects() };
       }
     }
+
+    let state = loadState();
+    let simulatedDateISO = null;
+    let soundEnabled = false;
+    let regaloMode = new URLSearchParams(window.location.search).get('regalo') === '1';
+    let initSlideIdx = 0;
+    let countdownTimer = null;
+    let activeCleanup = null;
+    let currentGameAutoComplete = null;
+    let suspectsFilter = 'all';
+    let editingNoteName = null;
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -2210,28 +2267,41 @@
 
       const snacks = ['🥨', '🌮', '🍟', '🥜'];
       const layer = document.getElementById('floating-snacks-layer');
-      for (let i = 0; i < 10; i++) {
+      const edgePositions = [
+        { left: 2, top: 14 }, { left: 86, top: 18 },
+        { left: 3, top: 36 }, { left: 87, top: 40 },
+        { left: 2, top: 58 }, { left: 86, top: 62 },
+        { left: 4, top: 78 }, { left: 85, top: 82 }
+      ];
+      edgePositions.forEach((pos, i) => {
         const sp = document.createElement('span');
         sp.className = 'float-snack';
         sp.textContent = snacks[i % snacks.length];
-        sp.style.left = (6 + (i * 9) % 86) + '%';
-        sp.style.top = (10 + ((i * 19) % 72)) + '%';
-        sp.style.setProperty('--dur', (10 + Math.random() * 7) + 's');
-        sp.style.animationDelay = (-Math.random() * 8) + 's';
+        sp.style.left = pos.left + '%';
+        sp.style.top = pos.top + '%';
+        sp.style.setProperty('--dur', (9 + Math.random() * 6) + 's');
+        sp.style.animationDelay = (-Math.random() * 6) + 's';
         sp.addEventListener('click', handleSnackEasterEgg);
         layer.appendChild(sp);
-      }
+      });
     }
 
-    function handleSnackEasterEgg() {
+    function handleSnackEasterEgg(e) {
+      const target = e && e.currentTarget;
+      if (target) {
+        target.classList.add('tapped');
+        setTimeout(() => target.classList.remove('tapped'), 240);
+      }
       snackTapCount++;
       AudioManager.tap();
+      vibrate(20);
       if (snackTapCount >= 3) {
         snackTapCount = 0;
         vibrate([30, 40, 30]);
+        AudioManager.good();
         showToast('Confirmado que tenés hambre, andá a buscar algo salado 🥨');
         const snacks = ['🥨', '🌮', '🍟', '🥜'];
-        for (let i = 0; i < 18; i++) {
+        for (let i = 0; i < 22; i++) {
           const el = document.createElement('div');
           el.className = 'snack-burst-item';
           el.textContent = snacks[i % snacks.length];
@@ -2267,563 +2337,755 @@
         return ctx;
       }
 
+      function unlockContext() {
+        ensureCtx();
+      }
+
       function playTone(freq, dur, type = 'sine', vol = 0.06, delay = 0) {
         if (!soundEnabled) return;
         const c = ensureCtx();
         if (!c) return;
-        const now = c.currentTime + delay;
-        const osc = c.createOscillator();
-        const gain = c.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(gain);
-        gain.connect(c.destination);
-        osc.start(now);
-        osc.stop(now + dur + 0.03);
+        try {
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
       }
 
-      function updateEqualizer() {
-        const pills = document.querySelectorAll('.eq-bars');
-        if (!soundEnabled) {
-          pills.forEach(p => [...p.children].forEach(b => b.style.height = '3px'));
-          eqRaf = null;
-          return;
-        }
-        let vals = [0.3, 0.6, 0.45, 0.7];
-        if (analyser && dataArr) {
-          analyser.getByteFrequencyData(dataArr);
-          vals = [dataArr[1] / 255, dataArr[4] / 255, dataArr[8] / 255, dataArr[12] / 255];
-        } else {
-          const t = performance.now() * 0.006;
-          vals = [
-            0.35 + 0.55 * Math.abs(Math.sin(t)),
-            0.35 + 0.55 * Math.abs(Math.sin(t * 1.3 + 1)),
-            0.35 + 0.55 * Math.abs(Math.sin(t * 0.9 + 2)),
-            0.35 + 0.55 * Math.abs(Math.sin(t * 1.6 + 3))
-          ];
-        }
-        pills.forEach(p => {
-          [...p.children].forEach((bar, i) => {
-            bar.style.height = Math.max(3, Math.round(vals[i] * 15)) + 'px';
-          });
-        });
-        eqRaf = requestAnimationFrame(updateEqualizer);
+      function resetEqBars() {
+        document.querySelectorAll('.eq-bar').forEach(b => { b.style.height = '3px'; });
+        document.querySelectorAll('.live-eq-bar').forEach(b => { b.style.height = '3px'; });
       }
 
-      function stopAllMusic() {
-        clearInterval(fadeInterval);
+      function startEqVisualizer(useRealAnalyser) {
+        if (eqRaf) cancelAnimationFrame(eqRaf);
+        const loop = (t) => {
+          if (!soundEnabled || !currentScene) {
+            resetEqBars();
+            eqRaf = null;
+            return;
+          }
+          const smallBars = document.querySelectorAll('.eq-bar');
+          const hubBars = document.querySelectorAll('.live-eq-bar');
+
+          if (useRealAnalyser && analyser && dataArr) {
+            analyser.getByteFrequencyData(dataArr);
+            smallBars.forEach((b, i) => {
+              const v = dataArr[(i * 3) % dataArr.length] || 0;
+              b.style.height = Math.max(3, Math.round((v / 255) * 18)) + 'px';
+            });
+            hubBars.forEach((b, i) => {
+              const v = dataArr[(i * 2) % dataArr.length] || 0;
+              b.style.height = Math.max(3, Math.round((v / 255) * 20)) + 'px';
+            });
+          } else {
+            const phase = t * 0.006;
+            smallBars.forEach((b, i) => {
+              const wave = 0.5 + 0.5 * Math.sin(phase + i * 1.15);
+              b.style.height = Math.max(3, Math.round(3 + wave * 14)) + 'px';
+            });
+            hubBars.forEach((b, i) => {
+              const wave = 0.5 + 0.5 * Math.sin(phase * 1.15 + i * 0.65) * Math.cos(phase * 0.4 + i);
+              b.style.height = Math.max(3, Math.round(3 + wave * 17)) + 'px';
+            });
+          }
+          eqRaf = requestAnimationFrame(loop);
+        };
+        eqRaf = requestAnimationFrame(loop);
+      }
+
+      function stopMusic() {
+        if (fadeInterval) { clearInterval(fadeInterval); fadeInterval = null; }
+        if (synthInterval) { clearInterval(synthInterval); synthInterval = null; }
         if (htmlAudio) {
-          try { htmlAudio.pause(); htmlAudio.src = ''; } catch (e) {}
+          try {
+            htmlAudio.pause();
+            htmlAudio.currentTime = 0;
+          } catch (e) {}
           htmlAudio = null;
         }
         analyser = null;
         dataArr = null;
-        if (synthInterval) {
-          clearInterval(synthInterval);
-          synthInterval = null;
-        }
-        stopSiren();
+        currentScene = null;
+        if (eqRaf) { cancelAnimationFrame(eqRaf); eqRaf = null; }
+        resetEqBars();
       }
 
-      function startSynthScene(scene) {
-        if (!soundEnabled) return;
-        ensureCtx();
+      function startSynthScene(sceneName) {
+        if (synthInterval) clearInterval(synthInterval);
         synthStep = 0;
-        if (scene === 'intro') {
-          const bass = [130.81, 130.81, 146.83, 164.81, 174.61, 174.61, 196.00, 164.81];
-          const arp  = [523.25, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33];
-          synthInterval = setInterval(() => {
-            if (!soundEnabled) return;
-            playTone(bass[synthStep % bass.length], 0.22, 'sawtooth', 0.03);
-            playTone(arp[synthStep % arp.length], 0.16, 'triangle', 0.028);
-            synthStep++;
-          }, 255);
-        } else if (scene === 'hub') {
-          const chords = [
-            [261.63, 329.63, 392.00, 493.88],
-            [220.00, 261.63, 329.63, 392.00],
-            [174.61, 220.00, 261.63, 329.63],
-            [196.00, 246.94, 293.66, 392.00]
-          ];
-          const marimba = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 440.00];
-          synthInterval = setInterval(() => {
-            if (!soundEnabled) return;
-            if (synthStep % 4 === 0) chords[(synthStep / 4) % chords.length].forEach(f => playTone(f, 1.35, 'triangle', 0.016));
-            if (synthStep % 2 === 0) playTone(marimba[(synthStep / 2) % marimba.length], 0.2, 'sine', 0.022);
-            synthStep++;
-          }, 325);
-        } else if (scene === 'final') {
-          const pads = [
-            [220.00, 329.63, 440.00],
-            [174.61, 261.63, 349.23],
-            [261.63, 392.00, 523.25],
-            [196.00, 293.66, 392.00]
-          ];
-          const melody = [659.25, 783.99, 880.00, 1046.50, 987.77, 880.00, 783.99, 1046.50];
-          synthInterval = setInterval(() => {
-            if (!soundEnabled) return;
-            if (synthStep % 4 === 0) pads[(synthStep / 4) % pads.length].forEach(f => playTone(f, 1.75, 'sine', 0.022));
-            playTone(melody[synthStep % melody.length], 0.42, 'triangle', 0.028);
-            synthStep++;
-          }, 285);
-        }
+        // 3 progresiones distintas según la escena
+        const patterns = {
+          intro: {
+            bpmMs: 260,
+            notes: [329.63, 392.00, 493.88, 523.25, 440.00, 392.00, 329.63, 293.66],
+            bass: [130.81, 130.81, 146.83, 146.83, 164.81, 164.81, 146.83, 130.81],
+            type: 'triangle',
+            vol: 0.045
+          },
+          hub: {
+            bpmMs: 420,
+            notes: [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 349.23, 329.63],
+            bass: [130.81, 130.81, 174.61, 174.61, 196.00, 196.00, 174.61, 130.81],
+            type: 'sine',
+            vol: 0.036
+          },
+          final: {
+            bpmMs: 340,
+            notes: [293.66, 369.99, 440.00, 587.33, 554.37, 440.00, 369.99, 493.88],
+            bass: [146.83, 146.83, 110.00, 110.00, 123.47, 123.47, 98.00, 110.00],
+            type: 'triangle',
+            vol: 0.045
+          }
+        };
+        const p = patterns[sceneName] || patterns.hub;
+        const tick = () => {
+          if (!soundEnabled || currentScene !== sceneName) return;
+          const idx = synthStep % p.notes.length;
+          playTone(p.notes[idx], p.bpmMs / 900, p.type, p.vol);
+          if (synthStep % 2 === 0) {
+            playTone(p.bass[idx], (p.bpmMs * 1.8) / 1000, 'sine', p.vol * 0.7);
+          }
+          synthStep++;
+        };
+        tick();
+        synthInterval = setInterval(tick, p.bpmMs);
+        startEqVisualizer(false);
       }
 
-      function playScene(scene) {
-        currentScene = scene;
-        stopAllMusic();
-        if (!soundEnabled || !scene) return;
-        if (!eqRaf) eqRaf = requestAnimationFrame(updateEqualizer);
+      function playScene(sceneName) {
+        if (!soundEnabled) {
+          stopMusic();
+          return;
+        }
+        if (currentScene === sceneName && (htmlAudio || synthInterval)) return;
+        stopMusic();
+        currentScene = sceneName;
+        const src = AUDIO_FILES[sceneName];
+        if (!src) {
+          startSynthScene(sceneName);
+          return;
+        }
 
-        const src = AUDIO_FILES[scene];
-        if (src) {
+        let fellBack = false;
+        const fallback = () => {
+          if (fellBack || currentScene !== sceneName || !soundEnabled) return;
+          fellBack = true;
+          htmlAudio = null;
+          analyser = null;
+          dataArr = null;
+          startSynthScene(sceneName);
+        };
+
+        try {
           const audio = new Audio(src);
           audio.loop = true;
-          audio.volume = 0;
+          audio.volume = 0.45;
+          audio.crossOrigin = 'anonymous';
           htmlAudio = audio;
 
-          let fellBack = false;
-          const fallback = () => {
-            if (fellBack || htmlAudio !== audio) return;
-            fellBack = true;
-            htmlAudio = null;
-            startSynthScene(scene);
-          };
-
           audio.addEventListener('error', fallback, { once: true });
-          const p = audio.play();
-          if (p && typeof p.then === 'function') {
-            p.then(() => {
-              if (htmlAudio !== audio) return;
-              try {
-                const c = ensureCtx();
-                if (c && window.location.protocol !== 'file:') {
-                  const srcNode = c.createMediaElementSource(audio);
-                  analyser = c.createAnalyser();
-                  analyser.fftSize = 64;
-                  dataArr = new Uint8Array(analyser.frequencyBinCount);
-                  srcNode.connect(analyser);
-                  analyser.connect(c.destination);
-                }
-              } catch (e) {}
-              fadeInterval = setInterval(() => {
-                if (!htmlAudio || htmlAudio !== audio) { clearInterval(fadeInterval); return; }
-                audio.volume = Math.min(0.45, audio.volume + 0.05);
-                if (audio.volume >= 0.45) clearInterval(fadeInterval);
-              }, 80);
-            }).catch(fallback);
-          } else {
-            fallback();
+
+          const c = ensureCtx();
+          let usingAnalyser = false;
+          if (c) {
+            try {
+              const source = c.createMediaElementSource(audio);
+              analyser = c.createAnalyser();
+              analyser.fftSize = 64;
+              dataArr = new Uint8Array(analyser.frequencyBinCount);
+              source.connect(analyser);
+              analyser.connect(c.destination);
+              usingAnalyser = true;
+            } catch (e) {
+              usingAnalyser = false;
+            }
           }
-        } else {
-          startSynthScene(scene);
+
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(() => {
+                if (currentScene === sceneName && soundEnabled) {
+                  startEqVisualizer(usingAnalyser);
+                }
+              })
+              .catch(fallback);
+          } else {
+            startEqVisualizer(usingAnalyser);
+          }
+        } catch (e) {
+          fallback();
         }
       }
 
       function startSiren() {
-        if (!soundEnabled) return;
         stopSiren();
+        if (!soundEnabled) return;
         const c = ensureCtx();
         if (!c) return;
-        const osc = c.createOscillator();
-        const lfo = c.createOscillator();
-        const lfoGain = c.createGain();
-        const mainGain = c.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.value = 620;
-        lfo.frequency.value = 2.4;
-        lfoGain.gain.value = 220;
-        mainGain.gain.value = 0.07;
-        lfo.connect(lfoGain);
-        lfoGain.connect(osc.frequency);
-        osc.connect(mainGain);
-        mainGain.connect(c.destination);
-        osc.start();
-        lfo.start();
-        sirenNodes = { osc, lfo };
+        try {
+          const osc = c.createOscillator();
+          const lfo = c.createOscillator();
+          const lfoGain = c.createGain();
+          const masterGain = c.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(660, c.currentTime);
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(2.6, c.currentTime);
+          lfoGain.gain.setValueAtTime(220, c.currentTime);
+
+          masterGain.gain.setValueAtTime(0.001, c.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.075, c.currentTime + 0.12);
+
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          osc.connect(masterGain);
+          masterGain.connect(c.destination);
+
+          osc.start();
+          lfo.start();
+          sirenNodes = { osc, lfo, masterGain };
+        } catch (e) {}
       }
 
       function stopSiren() {
-        if (sirenNodes) {
-          try { sirenNodes.osc.stop(); sirenNodes.lfo.stop(); } catch (e) {}
+        if (!sirenNodes) return;
+        try {
+          const c = ensureCtx();
+          if (c) {
+            sirenNodes.masterGain.gain.setTargetAtTime(0.0001, c.currentTime, 0.05);
+          }
+          setTimeout(() => {
+            try {
+              sirenNodes.osc.stop();
+              sirenNodes.lfo.stop();
+            } catch (e) {}
+            sirenNodes = null;
+          }, 120);
+        } catch (e) {
           sirenNodes = null;
         }
       }
 
       return {
+        unlockContext,
         playScene,
-        stopAllMusic,
+        stopMusic,
         startSiren,
         stopSiren,
-        getCurrentScene: () => currentScene,
-        tap: () => playTone(560, 0.06, 'sine', 0.05),
-        flip: () => playTone(430, 0.09, 'triangle', 0.05),
-        iceCrack: () => { playTone(1200, 0.06, 'square', 0.045); playTone(760, 0.09, 'sawtooth', 0.035, 0.03); },
-        tick: () => playTone(880, 0.07, 'square', 0.045),
-        good: () => { playTone(587, 0.11, 'sine', 0.06); playTone(880, 0.16, 'sine', 0.06, 0.08); },
-        bad: () => playTone(190, 0.18, 'sawtooth', 0.05),
-        fanfare: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.065, i * 0.08)); }
+        tap: () => playTone(520, 0.07, 'sine', 0.045),
+        tick: () => playTone(420, 0.09, 'triangle', 0.06),
+        good: () => {
+          playTone(523.25, 0.12, 'triangle', 0.06, 0);
+          playTone(659.25, 0.14, 'triangle', 0.06, 0.09);
+          playTone(783.99, 0.22, 'triangle', 0.06, 0.18);
+        },
+        bad: () => {
+          playTone(220, 0.16, 'sawtooth', 0.045, 0);
+          playTone(170, 0.2, 'sawtooth', 0.045, 0.12);
+        },
+        notifChime: () => {
+          playTone(783.99, 0.14, 'sine', 0.05, 0);
+          playTone(1046.5, 0.24, 'sine', 0.05, 0.1);
+        },
+        fanfare: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            playTone(f, 0.28, 'triangle', 0.065, idx * 0.1);
+          });
+        }
       };
     })();
 
-    function updateSoundButtons() {
+    /* =========================================================
+       CONFETI EN CANVAS PROPIO
+       ========================================================= */
+    const confettiParticles = [];
+    let confettiRaf = null;
+
+    function launchConfetti(count = 70) {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#FF5C93', '#F472B6', '#F5EFE6', '#FBBF24', '#2DD4BF'];
+
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * 140,
+          w: 6 + Math.random() * 6,
+          h: 8 + Math.random() * 7,
+          vx: (Math.random() - 0.5) * 4.2,
+          vy: 2.8 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[i % colors.length],
+          alpha: 1
+        });
+      }
+
+      if (!confettiRaf) {
+        const ctx = canvas.getContext('2d');
+        const step = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (let i = confettiParticles.length - 1; i >= 0; i--) {
+            const p = confettiParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y > canvas.height * 0.78) p.alpha -= 0.025;
+            if (p.y > canvas.height + 20 || p.alpha <= 0) {
+              confettiParticles.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          if (confettiParticles.length > 0) {
+            confettiRaf = requestAnimationFrame(step);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiRaf = null;
+          }
+        };
+        confettiRaf = requestAnimationFrame(step);
+      }
+    }
+
+    /* =========================================================
+       CONTROLES DE AUDIO & PRE-AUDIO GATE
+       ========================================================= */
+    function getActiveSceneName() {
+      if (!document.getElementById('view-wrapped-initial').classList.contains('hidden')) return 'intro';
+      if (!document.getElementById('view-wrapped-final').classList.contains('hidden')) return 'final';
+      if (!document.getElementById('view-hub').classList.contains('hidden')) return 'hub';
+      return null;
+    }
+
+    function syncSoundUI() {
       document.querySelectorAll('.js-sound-icon').forEach(el => {
         el.textContent = soundEnabled ? '🔊' : '🔇';
       });
+      document.querySelectorAll('.js-audio-pill').forEach(btn => {
+        btn.classList.toggle('playing', soundEnabled);
+      });
+      const liveEq = document.getElementById('hub-live-eq');
+      if (liveEq) liveEq.classList.toggle('hidden', !soundEnabled);
     }
 
     function toggleSound() {
+      AudioManager.unlockContext();
       soundEnabled = !soundEnabled;
-      updateSoundButtons();
+      syncSoundUI();
       if (soundEnabled) {
-        AudioManager.playScene(AudioManager.getCurrentScene() || 'hub');
-        AudioManager.tap();
-        showToast('🔊 Sonido activado');
+        const scene = getActiveSceneName() || 'hub';
+        AudioManager.playScene(scene);
+        showToast('🔊 Audio activado');
       } else {
-        AudioManager.stopAllMusic();
-        showToast('🔇 Modo silencio');
+        AudioManager.stopMusic();
+        AudioManager.stopSiren();
+        showToast('🔇 Modo silencio activado');
       }
     }
 
     function openPreAudioGate() {
-      AudioManager.stopAllMusic();
-      document.getElementById('view-hub').classList.add('hidden');
+      closeModal();
+      closeSuspectsView();
+      AudioManager.stopMusic();
       document.getElementById('view-wrapped-initial').classList.add('hidden');
       document.getElementById('view-wrapped-final').classList.add('hidden');
-      document.getElementById('view-suspects').classList.add('hidden');
+      document.getElementById('view-hub').classList.add('hidden');
       document.getElementById('view-audio-gate').classList.remove('hidden');
     }
 
-    function chooseAudioGate(enable) {
-      soundEnabled = enable;
-      updateSoundButtons();
+    function chooseAudioGate(enableAudio) {
+      AudioManager.unlockContext();
+      soundEnabled = Boolean(enableAudio);
+      syncSoundUI();
       document.getElementById('view-audio-gate').classList.add('hidden');
-      notifyWebhook('Apertura', `Agos abrió la app (${enable ? 'Con auris/audio' : 'En el trabajo'}).`);
-      if (regaloMode || state.introSeen) goToHub();
-      else openInitialWrapped();
+      notifyWebhook('Ingreso a la App', `Agos entró en modo ${soundEnabled ? '🎧 Con sonido' : '🏢 Silencio (oficina)'}.`);
+
+      if (regaloMode) {
+        goToHub();
+        setTimeout(() => openMission('m5'), 260);
+      } else if (!state.introSeen) {
+        openInitialWrapped();
+      } else {
+        goToHub();
+      }
     }
 
     /* =========================================================
-       CONFETI EN CANVAS
+       NOTIFICACIONES DIARIAS ESTILO SISTEMA
        ========================================================= */
-    const confettiCanvas = document.getElementById('confetti-canvas');
-    const cCtx = confettiCanvas.getContext('2d');
-    let confettiParts = [];
-    let confettiOn = false;
-
-    function resizeConfetti() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeConfetti);
-    resizeConfetti();
-
-    function launchConfetti(count = 70) {
-      const colors = ['#FF5C93', '#F472B6', '#F5EFE6', '#FBBF24', '#2DD4BF'];
-      for (let i = 0; i < count; i++) {
-        confettiParts.push({
-          x: Math.random() * confettiCanvas.width,
-          y: -15 - Math.random() * 80,
-          vx: (Math.random() - 0.5) * 6,
-          vy: 2.5 + Math.random() * 4,
-          s: 6 + Math.random() * 6,
-          r: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.24,
-          c: colors[Math.floor(Math.random() * colors.length)],
-          life: 135 + Math.random() * 55
-        });
-      }
-      if (!confettiOn) {
-        confettiOn = true;
-        requestAnimationFrame(tickConfetti);
+    function hideDailyNotification() {
+      const el = document.getElementById('fake-sys-notif');
+      if (el) el.classList.remove('show');
+      if (dailyNotifTimer) {
+        clearTimeout(dailyNotifTimer);
+        dailyNotifTimer = null;
       }
     }
 
-    function tickConfetti() {
-      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      confettiParts = confettiParts.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
-      for (const p of confettiParts) {
-        p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life--;
-        cCtx.save();
-        cCtx.translate(p.x, p.y);
-        cCtx.rotate(p.r);
-        cCtx.fillStyle = p.c;
-        cCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.65);
-        cCtx.restore();
+    function showDailyNotification(force = false) {
+      const key = getArgentinaDayKey();
+      if (!force && state.lastNotifDate === key) return;
+
+      let msg = DAILY_NOTIFICATIONS[key];
+      if (!msg) {
+        msg = key > '2026-12-22' ? POST_EVENT_NOTIFICATION : DAILY_NOTIFICATIONS['2026-12-17'];
       }
-      if (confettiParts.length) requestAnimationFrame(tickConfetti);
-      else confettiOn = false;
+
+      document.getElementById('daily-notif-icon').textContent = msg.icon;
+      document.getElementById('daily-notif-text').textContent = msg.text;
+
+      const el = document.getElementById('fake-sys-notif');
+      el.classList.add('show');
+      AudioManager.notifChime();
+      vibrate(30);
+
+      if (!force) {
+        state.lastNotifDate = key;
+        saveState();
+      }
+
+      if (dailyNotifTimer) clearTimeout(dailyNotifTimer);
+      dailyNotifTimer = setTimeout(hideDailyNotification, 6200);
     }
 
     /* =========================================================
-       VISTA 1: TAI WRAPPED INICIAL
+       VISTA 1: TAI WRAPPED INICIAL (5 SLIDES)
        ========================================================= */
     function openInitialWrapped() {
-      FinalWrapped.clearTimers();
-      initSlideIdx = 0;
+      closeModal();
+      closeSuspectsView();
       document.getElementById('view-audio-gate').classList.add('hidden');
       document.getElementById('view-hub').classList.add('hidden');
-      document.getElementById('view-suspects').classList.add('hidden');
       document.getElementById('view-wrapped-final').classList.add('hidden');
       document.getElementById('view-wrapped-initial').classList.remove('hidden');
-      AudioManager.playScene('intro');
-      renderInitSlide();
-    }
 
-    function renderInitSlide() {
-      const slides = document.querySelectorAll('[data-init-slide]');
-      const total = slides.length;
-      slides.forEach((s, i) => s.classList.toggle('active', i === initSlideIdx));
-
+      initSlideIdx = 0;
       const prog = document.getElementById('init-progress');
       prog.innerHTML = '';
-      for (let i = 0; i < total; i++) {
+      for (let i = 0; i < 5; i++) {
         const seg = document.createElement('div');
-        seg.className = 'progress-seg' + (i < initSlideIdx ? ' done' : (i === initSlideIdx ? ' active' : ''));
+        seg.className = 'progress-seg';
         seg.innerHTML = '<div class="progress-fill"></div>';
         prog.appendChild(seg);
       }
 
-      document.getElementById('init-slide-counter').textContent = `${initSlideIdx + 1} / ${total}`;
-      document.getElementById('init-prev-btn').style.opacity = initSlideIdx === 0 ? '0.35' : '1';
-      document.getElementById('init-next-btn').textContent = initSlideIdx === total - 1 ? 'Ir al Hub →' : 'Siguiente →';
-
-      if (initSlideIdx === 1) runCountUps();
+      renderInitSlide();
+      if (soundEnabled) AudioManager.playScene('intro');
     }
 
-    function runCountUps() {
-      document.querySelectorAll('[data-countup]').forEach(el => {
-        const target = parseInt(el.dataset.countup, 10);
-        const suffix = el.dataset.suffix || '';
-        let cur = 0;
-        const stepVal = Math.max(1, Math.ceil(target / 20));
-        const iv = setInterval(() => {
-          cur = Math.min(target, cur + stepVal);
-          el.textContent = cur + suffix;
-          if (cur >= target) clearInterval(iv);
-        }, 34);
+    function animateCountUps(container) {
+      if (!container) return;
+      container.querySelectorAll('[data-countup]').forEach(el => {
+        const target = parseInt(el.getAttribute('data-countup'), 10) || 0;
+        const suffix = el.getAttribute('data-suffix') || '';
+        const duration = 680;
+        const start = performance.now();
+        const frame = (now) => {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(eased * target) + suffix;
+          if (progress < 1) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
       });
     }
 
+    function renderInitSlide() {
+      const slides = document.querySelectorAll('[data-init-slide]');
+      const segs = document.querySelectorAll('#init-progress .progress-seg');
+
+      slides.forEach((s, i) => {
+        const isActive = i === initSlideIdx;
+        s.classList.toggle('active', isActive);
+        if (isActive && i === 1) animateCountUps(s);
+      });
+
+      segs.forEach((seg, i) => {
+        seg.classList.toggle('done', i < initSlideIdx);
+        seg.classList.toggle('active', i === initSlideIdx);
+      });
+
+      document.getElementById('init-slide-counter').textContent = `${initSlideIdx + 1} / 5`;
+      const prevBtn = document.getElementById('init-prev-btn');
+      const nextBtn = document.getElementById('init-next-btn');
+
+      prevBtn.style.visibility = initSlideIdx === 0 ? 'hidden' : 'visible';
+      if (initSlideIdx === 4) {
+        nextBtn.textContent = 'Ir al Menú →';
+      } else {
+        nextBtn.textContent = 'Siguiente →';
+      }
+    }
+
     function prevInitSlide() {
-      if (initSlideIdx > 0) { AudioManager.tap(); initSlideIdx--; renderInitSlide(); }
+      if (initSlideIdx > 0) {
+        AudioManager.tap();
+        initSlideIdx--;
+        renderInitSlide();
+      }
     }
 
     function nextInitSlide() {
-      const total = document.querySelectorAll('[data-init-slide]').length;
       AudioManager.tap();
-      if (initSlideIdx < total - 1) { initSlideIdx++; renderInitSlide(); }
-      else goToHub();
+      if (initSlideIdx < 4) {
+        initSlideIdx++;
+        renderInitSlide();
+      } else {
+        chooseWeekendAndEnter(state.weekendMode || 'manija');
+      }
     }
 
     function flipStoryCard(el) {
       el.classList.toggle('flipped');
-      AudioManager.flip();
+      AudioManager.tap();
+      vibrate(15);
     }
 
     function revealQ3Card(el) {
-      if (el.dataset.done) return;
-      el.dataset.done = '1';
-      const isTrue = el.dataset.q3 === 'true';
+      if (el.dataset.revealed === '1') return;
+      el.dataset.revealed = '1';
+      const isTrue = el.getAttribute('data-q3') === 'true';
       el.classList.add(isTrue ? 'revealed-true' : 'revealed-false');
       const badge = el.querySelector('.q3-badge');
-      badge.className = 'q3-badge chip ' + (isTrue ? 'chip-green' : 'chip-pink');
-      badge.textContent = isTrue ? 'VERDADERA ✅' : 'FALSA ❌';
-      isTrue ? AudioManager.good() : AudioManager.flip();
-
-      if ([...document.querySelectorAll('.q3-card')].every(c => c.dataset.done)) {
-        document.getElementById('q3-reveal-all-btn').classList.add('hidden');
-        document.getElementById('q3-summary-badge').classList.remove('hidden');
-        launchConfetti(45);
+      if (badge) {
+        badge.className = 'q3-badge chip ' + (isTrue ? 'chip-green' : 'chip-pink');
+        badge.textContent = isTrue ? '✅ VERDADERA' : '❌ FALSA';
       }
+      isTrue ? AudioManager.good() : AudioManager.tap();
+      vibrate(20);
+      checkAllQ3Revealed();
     }
 
     function revealAllQ3() {
-      document.querySelectorAll('.q3-card').forEach((c, idx) => setTimeout(() => revealQ3Card(c), idx * 160));
+      document.querySelectorAll('.q3-card').forEach((card, idx) => {
+        setTimeout(() => revealQ3Card(card), idx * 140);
+      });
+    }
+
+    function checkAllQ3Revealed() {
+      const cards = Array.from(document.querySelectorAll('.q3-card'));
+      if (cards.every(c => c.dataset.revealed === '1')) {
+        const btn = document.getElementById('q3-reveal-all-btn');
+        const summary = document.getElementById('q3-summary-badge');
+        if (btn) btn.classList.add('hidden');
+        if (summary) summary.classList.remove('hidden');
+      }
     }
 
     function chooseWeekendAndEnter(mode) {
-      state.weekendMode = mode;
+      state.weekendMode = mode === 'oficina' ? 'oficina' : 'manija';
       state.introSeen = true;
       saveState();
-      AudioManager.fanfare();
-      launchConfetti(60);
-      notifyWebhook('Modalidad de Finde', `Eligió: ${mode === 'manija' ? 'Modo Manija' : 'Modo Oficina'}`);
-      showToast(mode === 'manija' ? '🏖️ Modo Manija activado' : '💻 Modo Oficina activado');
-      setTimeout(goToHub, 300);
+      AudioManager.good();
+      notifyWebhook('Modalidad Elegida', `Agos eligió **${state.weekendMode === 'manija' ? 'Modo Manija (Sáb y Dom)' : 'Modo Oficina (Todo Lunes)'}**.`);
+      goToHub();
     }
 
     /* =========================================================
-       VISTA 2: HUB PRINCIPAL, DATE-GATING & NOTIFICACIÓN FALSA
+       CONFIGURACIÓN DE MISIONES & HUB PRINCIPAL
        ========================================================= */
     function getMissionsConfig() {
-      const ofi = state.weekendMode === 'oficina';
+      const isOficina = state.weekendMode === 'oficina';
       return [
         {
-          id: 'm1', num: '01', dayTag: 'Vie 18/12', icon: '🥨', title: 'Lluvia Salada',
-          unlockAt: '2026-12-18T00:00:00-03:00',
-          clue: 'Cumplo años en pleno invierno y mi signo es Leo ♌❄️.'
+          id: 'm1',
+          dayLabel: 'Vie 18/12',
+          icon: '🥨',
+          title: 'Misión 1 • Lluvia Salada',
+          unlockISO: '2026-12-17T09:00:00-03:00',
+          clue: 'Cumplo años en pleno invierno y soy de Leo ♌❄️'
         },
         {
-          id: 'm2', num: '02', dayTag: ofi ? 'Lun 21/12' : 'Sáb 19/12', icon: '🏖️', title: 'Memotest Playero',
-          unlockAt: ofi ? '2026-12-21T09:00:00-03:00' : '2026-12-19T09:00:00-03:00',
-          clue: 'Gemini y yo nos tomamos el atrevimiento de meterle horas para que quede bonito... pero como verás, me gusta el mundo de la computación 💻✨.'
+          id: 'm2',
+          dayLabel: isOficina ? 'Lun 21/12' : 'Sáb 19/12',
+          icon: '🏖️',
+          title: 'Misión 2 • Memotest Playero',
+          unlockISO: isOficina ? '2026-12-21T09:00:00-03:00' : '2026-12-19T09:00:00-03:00',
+          clue: 'Gemini y yo nos tomamos el atrevimiento de meterle horas para que quede bonito, pero como verás me gusta el mundo de la computación 💻'
         },
         {
-          id: 'm3', num: '03', dayTag: ofi ? 'Lun 21/12' : 'Dom 20/12', icon: '☀️', title: 'Raspadita en la Arena',
-          unlockAt: ofi ? '2026-12-21T09:00:00-03:00' : '2026-12-20T09:00:00-03:00',
-          clue: 'No hemos compartido tanto mano a mano, pero soy habitual oyente de tus llamadas con clientes 🎧📞.'
+          id: 'm3',
+          dayLabel: isOficina ? 'Lun 21/12' : 'Dom 20/12',
+          icon: '🐚',
+          title: 'Misión 3 • Raspadita en la Arena',
+          unlockISO: isOficina ? '2026-12-21T09:00:00-03:00' : '2026-12-20T09:00:00-03:00',
+          clue: 'No compartimos tantas charlas mano a mano, pero soy habitual oyente de tus llamadas con clientes 🎧📞'
         },
         {
-          id: 'm4', num: '04', dayTag: 'Lun 21/12', icon: '⚠️', title: 'El Ahorcado Secreto',
-          unlockAt: '2026-12-21T09:00:00-03:00',
-          clue: 'Una de las pistas que te di al principio era FALSA. Tuve que mentirte porque pensé que ya sospechabas demasiado.'
+          id: 'm4',
+          dayLabel: 'Lun 21/12',
+          icon: '🚨',
+          title: 'Misión 4 • El Ahorcado Secreto',
+          unlockISO: '2026-12-21T09:00:00-03:00',
+          clue: '⚠️ Confesión registrada: una de las pistas que te di al principio era falsa. Tuve que mentirte porque pensé que ya sospechabas...'
         },
         {
-          id: 'm5', num: '05', dayTag: 'Mar 22/12', icon: '🔐', title: 'La Caja Fuerte Final',
-          desc: 'El desafío definitivo. Combiná tu código digital con el del regalo.',
-          unlockAt: '2026-12-22T09:00:00-03:00',
-          clue: 'Wrapped Final desbloqueado 🎁'
+          id: 'm5',
+          dayLabel: 'Mar 22/12 • 12:00',
+          icon: '🔐',
+          title: 'Misión Final • La Caja Fuerte',
+          desc: 'Ganate el código digital y combinalo con las 3 letras que vienen en tu regalo para destrabar el TAI Wrapped Final.',
+          unlockISO: TARGET_EVENT_ISO,
+          clue: '🎁 Caja Fuerte abierta. Tocá para volver a ver el TAI Wrapped Final.'
         }
       ];
     }
 
-    function formatShortCountdown(ms) {
-      if (ms <= 0) return 'Disponible ahora';
-      const d = Math.floor(ms / 86400000);
-      const h = Math.floor((ms % 86400000) / 3600000);
-      const m = Math.floor((ms % 3600000) / 60000);
+    function formatRemainingShort(ms) {
+      if (ms <= 0) return '¡Disponible!';
+      const totalSec = Math.floor(ms / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
       if (d > 0) return `Faltan ${d}d ${h}h ${m}m`;
-      return `Faltan ${h}h ${m}m`;
-    }
-
-    function triggerFakeNotification(force = false) {
-      if (!force && (state.fakeNotifShown || !state.completedMissions.includes('m2') || state.completedMissions.includes('m4'))) return;
-      if (!force) {
-        state.fakeNotifShown = true;
-        saveState();
-      }
-      const el = document.getElementById('fake-sys-notif');
-      el.classList.add('show');
-      vibrate([25, 35, 25]);
-      setTimeout(() => el.classList.remove('show'), 4500);
+      return `Faltan ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
     }
 
     function goToHub() {
-      state.introSeen = true;
-      saveState();
-      FinalWrapped.clearTimers();
+      closeModal();
+      closeSuspectsView();
       document.getElementById('view-audio-gate').classList.add('hidden');
       document.getElementById('view-wrapped-initial').classList.add('hidden');
       document.getElementById('view-wrapped-final').classList.add('hidden');
-      document.getElementById('view-suspects').classList.add('hidden');
       document.getElementById('view-hub').classList.remove('hidden');
-      AudioManager.playScene('hub');
+
+      updateSkyTheme();
       renderHub();
+      updateCountdowns();
+      updateHubSuspectsBadge();
+      if (soundEnabled) AudioManager.playScene('hub');
+
+      setTimeout(() => {
+        if (!document.getElementById('view-hub').classList.contains('hidden')) {
+          showDailyNotification(false);
+        }
+      }, 650);
     }
 
     function toggleWeekendModeFromHub() {
       state.weekendMode = state.weekendMode === 'manija' ? 'oficina' : 'manija';
       saveState();
       AudioManager.tap();
-      showToast(state.weekendMode === 'manija' ? '🏖️ Modo Manija' : '💻 Modo Oficina');
       renderHub();
-    }
-
-    function updateSuspectsBadge() {
-      const inRace = state.suspects.filter(s => s.status !== 'discarded').length;
-      const b = document.getElementById('hub-suspects-badge');
-      if (b) b.textContent = String(inRace);
+      showToast(state.weekendMode === 'manija' ? '🏖️ Modo Manija activado' : '💻 Modo Oficina activado');
     }
 
     function renderHub() {
-      updateSkyTheme();
-      updateSoundButtons();
-      updateSuspectsBadge();
-      document.getElementById('regalo-banner').classList.toggle('hidden', !regaloMode);
-      document.getElementById('hub-mode-label').textContent = state.weekendMode === 'manija'
-        ? '🏖️ Modo Manija (Sáb y Dom)'
-        : '💻 Modo Oficina (Todo el Lunes)';
+      const modeLbl = document.getElementById('hub-mode-label');
+      if (modeLbl) {
+        modeLbl.textContent = state.weekendMode === 'manija'
+          ? '🏖️ Modo Manija (Sáb y Dom)'
+          : '💻 Modo Oficina (Todo el Lunes)';
+      }
 
-      const now = getNow();
-      document.getElementById('hub-subtitle').textContent = simulatedDateISO
-        ? `🛠️ Simulado: ${now.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })}`
-        : 'Misiones TAI 2026';
+      const regaloBanner = document.getElementById('regalo-banner');
+      if (regaloBanner) {
+        regaloBanner.classList.toggle('hidden', !regaloMode);
+      }
 
       const list = document.getElementById('missions-list');
-      list.innerHTML = '';
+      const nowMs = getNow().getTime();
+      const missions = getMissionsConfig();
 
-      getMissionsConfig().forEach(m => {
-        const unlockDate = new Date(m.unlockAt);
-        const isUnlocked = now >= unlockDate || (m.id === 'm5' && regaloMode);
-        const isCompleted = state.completedMissions.includes(m.id);
+      list.innerHTML = missions.map(m => {
+        const unlockMs = new Date(m.unlockISO).getTime();
+        const isDone = state.completedMissions.includes(m.id) || (m.id === 'm5' && state.finalUnlocked);
+        const isUnlocked = nowMs >= unlockMs || (m.id === 'm5' && regaloMode) || isDone;
+        const cardClass = isDone ? 'completed' : (isUnlocked ? 'unlocked' : 'locked');
 
-        const card = document.createElement('article');
-        card.className = 'mission-card ' + (isCompleted ? 'completed' : (isUnlocked ? 'unlocked' : 'locked'));
+        return `
+          <article class="mission-card ${cardClass}">
+            ${!isUnlocked ? `
+              <div class="chain-overlay">
+                <div class="chain-strand c1"></div>
+                <div class="chain-strand c2"></div>
+                <div class="blocked-stamp">BLOQUEADO</div>
+                <div class="blocked-countdown-tag" data-unlock-iso="${m.unlockISO}">${formatRemainingShort(unlockMs - nowMs)}</div>
+              </div>
+            ` : ''}
 
-        const statusChip = isCompleted
-          ? '<span class="chip chip-green">✅ Lista</span>'
-          : (isUnlocked ? '<span class="chip chip-pink">Disponible</span>' : '');
+            <div class="mission-inner-content">
+              <div class="mission-header-row">
+                <span class="chip ${isDone ? 'chip-green' : 'chip-pink'}">${m.dayLabel}</span>
+                ${isDone ? '<span class="chip chip-green">✅ Completada</span>' : (isUnlocked ? '<span class="chip chip-gold">✨ Disponible</span>' : '')}
+              </div>
 
-        const descHTML = m.desc
-          ? `<p style="font-size:0.84rem; color:var(--sand); margin-bottom:12px;">${m.desc}</p>`
-          : '';
+              <div class="mission-title">
+                <span>${m.icon}</span>
+                <span>${m.title}</span>
+              </div>
 
-        let actionHTML = '';
-        if (isCompleted) {
-          actionHTML = m.id === 'm5'
-            ? `<button class="btn btn-primary" style="width:100%;" onclick="FinalWrapped.open()">🎁 Ver Wrapped Final</button>`
-            : `<div class="clue-box"><strong>🔎 Pista:</strong> ${m.clue}</div>
-               <button class="btn btn-ghost" style="width:100%; margin-top:10px; padding:10px;" onclick="openMission('${m.id}')">Volver a jugar</button>`;
-        } else if (isUnlocked) {
-          actionHTML = `<button class="btn btn-primary" style="width:100%;" onclick="openMission('${m.id}')">${m.id === 'm5' ? 'Abrir Caja Fuerte 🔓' : 'Jugar Misión'}</button>`;
-        }
+              ${m.desc ? `<p style="font-size:0.82rem; color:var(--sand); margin-top:6px;">${m.desc}</p>` : ''}
 
-        const chainOverlay = !isUnlocked ? `
-          <div class="chain-overlay">
-            <div class="chain-strand c1"></div>
-            <div class="chain-strand c2"></div>
-            <div class="blocked-stamp">BLOQUEADO</div>
-            <div class="blocked-countdown-tag js-lock-cd" data-unlock="${m.unlockAt}">${formatShortCountdown(unlockDate - now)}</div>
-          </div>
-        ` : '';
-
-        card.innerHTML = `
-          <div class="mission-inner-content">
-            <div class="mission-header-row">
-              <span class="chip chip-beige">Misión ${m.num} • ${m.dayTag}</span>
-              ${statusChip}
+              ${isDone ? `
+                <div class="clue-box">
+                  <strong style="color:#6EE7B7; display:block; font-size:0.74rem; margin-bottom:3px;">PISTA DESBLOQUEADA:</strong>
+                  ${m.clue}
+                </div>
+                <div style="margin-top:10px; display:flex; gap:8px;">
+                  ${m.id === 'm5'
+                    ? `<button class="btn btn-primary" style="flex:1; padding:10px;" onclick="FinalWrapped.open()">🎁 Ver Wrapped Final</button>`
+                    : `<button class="btn btn-ghost" style="flex:1; padding:9px; font-size:0.8rem;" onclick="openMission('${m.id}')">Jugar de nuevo</button>`
+                  }
+                </div>
+              ` : (isUnlocked ? `
+                <button class="btn btn-primary" style="width:100%; margin-top:12px; padding:11px;" onclick="openMission('${m.id}')">
+                  ${m.id === 'm5' ? 'Abrir Caja Fuerte 🔓' : 'Jugar ahora →'}
+                </button>
+              ` : '')}
             </div>
-            <h2 class="mission-title" style="margin-bottom:${m.desc ? '6px' : '12px'};">
-              <span>${m.icon}</span> ${m.title}
-            </h2>
-            ${descHTML}
-            ${actionHTML}
-          </div>
-          ${chainOverlay}
+          </article>
         `;
-        list.appendChild(card);
-      });
-
-      updateAllCountdowns();
-      if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = setInterval(updateAllCountdowns, 1000);
+      }).join('');
     }
 
-    function updateAllCountdowns() {
-      const now = getNow();
-      const diff = Math.max(0, new Date(TARGET_EVENT_ISO) - now);
-      document.getElementById('cd-d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
-      document.getElementById('cd-h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-      document.getElementById('cd-m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-      document.getElementById('cd-s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    function updateCountdowns() {
+      const nowMs = getNow().getTime();
+      const targetMs = new Date(TARGET_EVENT_ISO).getTime();
+      const diff = Math.max(0, targetMs - nowMs);
 
-      document.querySelectorAll('.js-lock-cd').forEach(el => {
-        const ms = new Date(el.dataset.unlock) - now;
-        el.textContent = formatShortCountdown(ms);
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      const elD = document.getElementById('cd-d');
+      if (elD) {
+        elD.textContent = String(d).padStart(2, '0');
+        document.getElementById('cd-h').textContent = String(h).padStart(2, '0');
+        document.getElementById('cd-m').textContent = String(m).padStart(2, '0');
+        document.getElementById('cd-s').textContent = String(s).padStart(2, '0');
+      }
+
+      document.querySelectorAll('[data-unlock-iso]').forEach(el => {
+        const uMs = new Date(el.getAttribute('data-unlock-iso')).getTime();
+        if (nowMs >= uMs) {
+          renderHub();
+        } else {
+          el.textContent = formatRemainingShort(uMs - nowMs);
+        }
       });
     }
 
@@ -2831,33 +3093,170 @@
       if (!state.completedMissions.includes(id)) {
         state.completedMissions.push(id);
         saveState();
-        notifyWebhook('Misión completada', `Agos completó la misión **${id.toUpperCase()}**.`);
+        notifyWebhook('Misión Completada', `Agos completó **${id.toUpperCase()}**.`);
       }
-      AudioManager.fanfare();
-      launchConfetti(75);
       renderHub();
     }
 
     /* =========================================================
-       6. MURO DE SOSPECHOSOS (16 COMPAÑEROS PRECARGADOS)
+       MODALES GENERALES, EXPEDIENTE & CHAT DIARIO
        ========================================================= */
+    function openModal(title, htmlContent) {
+      if (activeCleanup) {
+        try { activeCleanup(); } catch (e) {}
+        activeCleanup = null;
+      }
+      currentGameAutoComplete = null;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      if (activeCleanup) {
+        try { activeCleanup(); } catch (e) {}
+        activeCleanup = null;
+      }
+      currentGameAutoComplete = null;
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function openExpedienteModal() {
+      AudioManager.tap();
+      const missions = getMissionsConfig();
+      const unlockedClues = missions
+        .filter(m => m.id !== 'm5' && state.completedMissions.includes(m.id))
+        .map(m => `<li>${m.clue}</li>`)
+        .join('');
+
+      openModal('📁 Mi Expediente TAI 2026', `
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:0.84rem;">
+          <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:14px; padding:12px;">
+            <strong style="color:#6EE7B7; display:block; margin-bottom:6px;">✅ Confirmado hasta hoy:</strong>
+            <ul style="margin-left:18px; display:flex; flex-direction:column; gap:4px; color:var(--beige);">
+              <li>Tengo entre 22 y 26 años (inclusive)</li>
+              <li>Tengo de fondo en el celu mi mascota</li>
+              <li>${state.finalUnlocked ? '<s>No estudio Ingeniería</s> → <strong>SÍ estudio una ingeniería 🎓</strong>' : 'No estudio Ingeniería (Papelito #1)'}</li>
+              <li>Uso stickers en mi vaso (Quiz 3)</li>
+              <li>Uso reloj analógico (Quiz 3)</li>
+              ${unlockedClues}
+              ${state.finalUnlocked ? '<li><strong>Última pista:</strong> Arranqué a trabajar en SIRO hace poco 🚀</li>' : ''}
+            </ul>
+          </div>
+
+          <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:12px;">
+            <strong style="color:var(--sand); display:block; margin-bottom:6px;">❌ Descartado:</strong>
+            <p style="color:var(--text-muted); font-size:0.8rem; line-height:1.45;">
+              Estoy recibido/a • Estudio Ing. Industrial • Bajo a comer con vos • Tengo iPhone • Entré en junio • Soy mujer • Nos sentamos en ≠ mesa • Mi nombre empieza con "P".
+            </p>
+          </div>
+
+          <button class="btn btn-beige" style="width:100%;" onclick="closeModal(); openSuspectsView();">
+            🕵️ Ir al Muro de Sospechosos
+          </button>
+        </div>
+      `);
+    }
+
+    function openChatModal() {
+      AudioManager.tap();
+      const todayKey = getArgentinaDayKey();
+      const usedToday = state.lastChatDate === todayKey;
+      const askedIds = new Set(state.chatHistory.map(h => h.id));
+      const available = CHAT_QUESTIONS.filter(q => !askedIds.has(q.id));
+
+      const historyHtml = state.chatHistory.length === 0
+        ? `<div class="chat-bubble tai">Hola Agos 👋 Tenés <strong>1 pregunta por día</strong> para hacerme. Elegí bien.</div>`
+        : state.chatHistory.map(item => `
+            <div class="chat-bubble me">${escapeHtml(item.q)}</div>
+            <div class="chat-bubble tai">${escapeHtml(item.a)}</div>
+          `).join('');
+
+      let controlsHtml = '';
+      if (available.length === 0) {
+        controlsHtml = `<p style="text-align:center; font-size:0.82rem; color:var(--sand);">Ya agotaste todas las preguntas disponibles.</p>`;
+      } else if (usedToday) {
+        controlsHtml = `<div style="text-align:center; padding:10px; border-radius:12px; background:rgba(255,92,147,0.14); border:1px solid rgba(255,92,147,0.35); font-size:0.8rem; color:var(--beige);">⏳ Ya usaste tu pregunta de hoy. Mañana se habilita otra.</div>`;
+      } else {
+        controlsHtml = `
+          <div style="font-size:0.76rem; color:var(--sand); margin-bottom:8px; font-weight:700;">Elegí tu pregunta de hoy:</div>
+          <div>
+            ${available.map(item => `
+              <button class="chat-q-btn" onclick="askTaiQuestion('${item.id}')">${escapeHtml(item.q)}</button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      openModal('💬 Preguntale al TAI', `
+        <div class="chat-feed" id="tai-chat-feed">${historyHtml}</div>
+        <div id="tai-chat-controls">${controlsHtml}</div>
+      `);
+
+      const feed = document.getElementById('tai-chat-feed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    function askTaiQuestion(qId) {
+      const item = CHAT_QUESTIONS.find(q => q.id === qId);
+      if (!item) return;
+      AudioManager.tap();
+
+      const feed = document.getElementById('tai-chat-feed');
+      const controls = document.getElementById('tai-chat-controls');
+      if (!feed || !controls) return;
+
+      controls.innerHTML = `<div style="text-align:center; font-size:0.8rem; color:var(--sand);">Enviando pregunta...</div>`;
+      const meBubble = document.createElement('div');
+      meBubble.className = 'chat-bubble me';
+      meBubble.textContent = item.q;
+      feed.appendChild(meBubble);
+
+      const typing = document.createElement('div');
+      typing.className = 'chat-bubble tai';
+      typing.textContent = 'TAI está escribiendo...';
+      feed.appendChild(typing);
+      feed.scrollTop = feed.scrollHeight;
+
+      setTimeout(() => {
+        typing.textContent = item.a;
+        AudioManager.notifChime();
+        vibrate(25);
+        state.chatHistory.push({ id: item.id, q: item.q, a: item.a });
+        state.lastChatDate = getArgentinaDayKey();
+        saveState();
+        notifyWebhook('Pregunta en Chat', `Agos preguntó: "${item.q}"`);
+        controls.innerHTML = `<div style="text-align:center; padding:10px; border-radius:12px; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); font-size:0.8rem; color:var(--beige);">✅ Pregunta respondida. Volvé mañana por otra.</div>`;
+        feed.scrollTop = feed.scrollHeight;
+      }, 1150);
+    }
+
+    /* =========================================================
+       MURO DE SOSPECHOSOS (FULL-SCREEN NOIR MISTERIO)
+       ========================================================= */
+    function updateHubSuspectsBadge() {
+      const remaining = state.suspects.filter(s => s.status !== 'discarded').length;
+      const badge = document.getElementById('hub-suspects-badge');
+      if (badge) badge.textContent = remaining;
+    }
+
     function openSuspectsView() {
       AudioManager.tap();
       editingNoteName = null;
       document.getElementById('view-suspects').classList.remove('hidden');
-      renderSuspectsView();
+      renderSuspects();
     }
 
     function closeSuspectsView() {
-      AudioManager.tap();
+      editingNoteName = null;
       document.getElementById('view-suspects').classList.add('hidden');
-      updateSuspectsBadge();
+      updateHubSuspectsBadge();
     }
 
-    function setSuspectsFilter(f) {
+    function setSuspectFilter(f) {
       suspectsFilter = f;
       AudioManager.tap();
-      renderSuspectsView();
+      renderSuspects();
     }
 
     function toggleSuspectStatus(name, targetStatus) {
@@ -2865,95 +3264,90 @@
       if (!s) return;
       s.status = (s.status === targetStatus) ? 'active' : targetStatus;
       saveState();
-      if (s.status === 'top') {
-        AudioManager.good();
-        notifyWebhook('Sospechoso en la mira', `Agos marcó en la mira a: **${name}**`);
-      } else {
-        AudioManager.flip();
-      }
-      renderSuspectsView();
-      updateSuspectsBadge();
+      AudioManager.tap();
+      vibrate(18);
+      renderSuspects();
+      updateHubSuspectsBadge();
     }
 
-    function toggleSuspectNoteEdit(name) {
+    function openSuspectNote(name) {
       editingNoteName = (editingNoteName === name) ? null : name;
       AudioManager.tap();
-      renderSuspectsView();
+      renderSuspects();
     }
 
     function saveSuspectNote(name) {
-      const inp = document.getElementById('note-inp-' + name);
+      const input = document.getElementById('suspect-note-input');
       const s = state.suspects.find(x => x.name === name);
-      if (s && inp) {
-        s.note = inp.value.trim().slice(0, 60);
+      if (s && input) {
+        s.note = input.value.trim().slice(0, 60);
         saveState();
+        AudioManager.good();
       }
       editingNoteName = null;
-      AudioManager.tap();
-      renderSuspectsView();
+      renderSuspects();
     }
 
-    function renderSuspectsView() {
-      const allCount = state.suspects.length;
+    function renderSuspects() {
+      const remaining = state.suspects.filter(s => s.status !== 'discarded').length;
       const topCount = state.suspects.filter(s => s.status === 'top').length;
       const discCount = state.suspects.filter(s => s.status === 'discarded').length;
-      const inRace = allCount - discCount;
 
-      document.getElementById('suspects-live-stat').textContent = `Quedan ${inRace} en carrera`;
+      document.getElementById('suspects-live-stat').textContent = `Quedan ${remaining} en carrera`;
       document.getElementById('suspects-top-stat').textContent = `${topCount} en la mira`;
 
       const filters = [
-        { id: 'all', label: `Todos (${allCount})` },
+        { id: 'all', label: `Todos (${state.suspects.length})` },
+        { id: 'active', label: `En carrera (${remaining})` },
         { id: 'top', label: `🎯 En la mira (${topCount})` },
-        { id: 'active', label: `🔍 Activos (${inRace})` },
         { id: 'discarded', label: `❌ Descartados (${discCount})` }
       ];
-      document.getElementById('suspects-filters').innerHTML = filters.map(f =>
-        `<button class="filter-pill ${suspectsFilter === f.id ? 'active' : ''}" onclick="setSuspectsFilter('${f.id}')">${f.label}</button>`
-      ).join('');
 
-      const filtered = state.suspects.filter(s => {
-        if (suspectsFilter === 'top') return s.status === 'top';
+      document.getElementById('suspects-filters').innerHTML = filters.map(f => `
+        <button class="filter-pill ${suspectsFilter === f.id ? 'active' : ''}" onclick="setSuspectFilter('${f.id}')">${f.label}</button>
+      `).join('');
+
+      const list = state.suspects.filter(s => {
         if (suspectsFilter === 'active') return s.status !== 'discarded';
+        if (suspectsFilter === 'top') return s.status === 'top';
         if (suspectsFilter === 'discarded') return s.status === 'discarded';
         return true;
       });
 
       const grid = document.getElementById('suspects-grid');
-      if (!filtered.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:28px 12px; color:var(--text-muted); font-size:0.86rem;">No hay fichas en esta categoría.</div>`;
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:26px; color:var(--sand); font-size:0.86rem;">No hay fichas en este filtro.</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(s => {
-        const isTop = s.status === 'top';
-        const isDisc = s.status === 'discarded';
-        const isEdit = editingNoteName === s.name;
+      grid.innerHTML = list.map(s => {
+        const isEditing = editingNoteName === s.name;
+        const safeName = escapeHtml(s.name);
+        const initial = escapeHtml(s.name.slice(0, 2).toUpperCase());
         return `
-          <div class="suspect-file ${isTop ? 'status-top' : ''} ${isDisc ? 'status-discarded' : ''}">
-            ${isTop ? '<span class="suspect-pin">📌</span>' : ''}
-            ${isDisc ? '<div class="discarded-stamp">DESCARTADO</div>' : ''}
-            <div style="display:flex; align-items:center; gap:9px;">
-              <div class="suspect-avatar">${escapeHtml(s.name[0])}</div>
-              <div style="min-width:0;">
-                <div style="font-weight:800; font-size:0.94rem; color:var(--beige); ${isDisc ? 'text-decoration:line-through;' : ''}">${escapeHtml(s.name)}</div>
-                <div style="font-size:0.68rem; color:${isTop ? 'var(--pink-pastel)' : 'var(--text-muted)'}; font-weight:700;">
-                  ${isTop ? '🎯 En la mira' : (isDisc ? 'Descartado' : 'En carrera')}
-                </div>
-              </div>
+          <div class="suspect-file status-${s.status}">
+            <span class="suspect-pin">${s.status === 'top' ? '🎯' : '📌'}</span>
+            ${s.status === 'discarded' ? '<div class="discarded-stamp">DESCARTADO</div>' : ''}
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="suspect-avatar">${initial}</div>
+              <div style="font-weight:800; font-size:0.94rem; color:var(--beige);">${safeName}</div>
             </div>
-            ${s.note && !isEdit ? `<div style="font-size:0.72rem; color:var(--sand); background:rgba(255,255,255,0.06); padding:5px 7px; border-radius:8px;">📝 ${escapeHtml(s.note)}</div>` : ''}
-            ${isEdit ? `
-              <div style="display:flex; gap:4px;">
-                <input id="note-inp-${escapeHtml(s.name)}" type="text" value="${escapeHtml(s.note)}" placeholder="Nota corta..." maxlength="60"
-                  style="flex:1; min-width:0; padding:5px 7px; border-radius:8px; border:1px solid var(--pink); background:#0B0B12; color:var(--beige); font-size:0.74rem; outline:none;" />
-                <button class="admin-btn" style="background:var(--pink); border-color:var(--pink);" onclick="saveSuspectNote('${escapeHtml(s.name)}')">OK</button>
+
+            ${s.note && !isEditing ? `<div style="font-size:0.72rem; color:var(--sand); background:rgba(255,255,255,0.06); padding:5px 7px; border-radius:8px; word-break:break-word;">📝 ${escapeHtml(s.note)}</div>` : ''}
+
+            ${isEditing ? `
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                <input id="suspect-note-input" type="text" maxlength="60" value="${escapeHtml(s.note)}" placeholder="Ej: usa reloj..."
+                  style="width:100%; padding:6px 8px; border-radius:8px; border:1px solid var(--pink); background:#0D0D14; color:var(--beige); font-size:0.75rem; outline:none;" />
+                <button class="btn btn-primary" style="padding:6px; font-size:0.72rem; border-radius:8px;" onclick="saveSuspectNote('${safeName}')">Guardar nota</button>
               </div>
             ` : ''}
+
             <div class="suspect-actions">
-              <button class="sus-act-btn ${isTop ? 'on-top' : ''}" title="Sospechoso" onclick="toggleSuspectStatus('${escapeHtml(s.name)}','top')">🎯</button>
-              <button class="sus-act-btn ${isDisc ? 'on-disc' : ''}" title="Descartar" onclick="toggleSuspectStatus('${escapeHtml(s.name)}','discarded')">❌</button>
-              <button class="sus-act-btn" title="Nota" onclick="toggleSuspectNoteEdit('${escapeHtml(s.name)}')">📝</button>
+              <button class="sus-act-btn ${s.status === 'top' ? 'on-top' : ''}" title="Sospechoso" onclick="toggleSuspectStatus('${safeName}','top')">🎯</button>
+              <button class="sus-act-btn ${s.status === 'discarded' ? 'on-disc' : ''}" title="Descartar" onclick="toggleSuspectStatus('${safeName}','discarded')">❌</button>
+              <button class="sus-act-btn" title="Nota" onclick="openSuspectNote('${safeName}')">📝</button>
             </div>
           </div>
         `;
@@ -2961,761 +3355,772 @@
     }
 
     /* =========================================================
-       7. PREGUNTALE AL TAI (CHAT DE 1 PREGUNTA POR DÍA)
-       ========================================================= */
-    function openChatModal() {
-      AudioManager.tap();
-      const todayKey = getArgentinaDayKey();
-      const alreadyAskedToday = state.lastChatDate === todayKey;
-
-      const feedHTML = state.chatHistory.length
-        ? state.chatHistory.map(item => `
-            <div class="chat-bubble me">${escapeHtml(item.q)}</div>
-            <div class="chat-bubble tai">${escapeHtml(item.a)}</div>
-          `).join('')
-        : `<div class="chat-bubble tai">Hola Agos. Tenés 1 pregunta por día para sacarme información. Elegí bien.</div>`;
-
-      const askedIds = new Set(state.chatHistory.map(x => x.id));
-      const available = CHAT_QUESTIONS.filter(q => !askedIds.has(q.id));
-
-      let controlsHTML = '';
-      if (alreadyAskedToday) {
-        controlsHTML = `<div style="text-align:center; padding:12px; border-radius:14px; background:rgba(255,255,255,0.06); font-size:0.82rem; color:var(--sand);">
-          ⏳ Ya usaste tu pregunta de hoy. Volvé mañana para desbloquear otra.
-        </div>`;
-      } else if (!available.length) {
-        controlsHTML = `<div style="text-align:center; padding:12px; font-size:0.82rem; color:var(--sand);">Ya hiciste todas las preguntas disponibles.</div>`;
-      } else {
-        controlsHTML = `
-          <div style="font-size:0.78rem; color:var(--sand); margin-bottom:8px; font-weight:700;">Elegí tu pregunta de hoy (1 por día):</div>
-          <div id="chat-options">
-            ${available.map(q => `<button class="chat-q-btn" onclick="askTaiQuestion('${q.id}')">${escapeHtml(q.q)}</button>`).join('')}
-          </div>
-        `;
-      }
-
-      openModal('💬 Preguntale al TAI', `
-        <div class="chat-feed" id="chat-feed">${feedHTML}</div>
-        <div id="chat-controls">${controlsHTML}</div>
-      `);
-      const feed = document.getElementById('chat-feed');
-      if (feed) feed.scrollTop = feed.scrollHeight;
-    }
-
-    function askTaiQuestion(qId) {
-      const qObj = CHAT_QUESTIONS.find(x => x.id === qId);
-      if (!qObj) return;
-      AudioManager.tap();
-
-      const feed = document.getElementById('chat-feed');
-      const controls = document.getElementById('chat-controls');
-      if (controls) controls.innerHTML = `<div style="text-align:center; font-size:0.8rem; color:var(--pink-pastel); padding:10px;">TAI está escribiendo...</div>`;
-
-      if (feed) {
-        feed.innerHTML += `<div class="chat-bubble me">${escapeHtml(qObj.q)}</div>
-                           <div class="chat-bubble tai" id="chat-typing">TAI está escribiendo...</div>`;
-        feed.scrollTop = feed.scrollHeight;
-      }
-
-      state.lastChatDate = getArgentinaDayKey();
-      state.chatHistory.push(qObj);
-      saveState();
-      notifyWebhook('Pregunta al TAI', `Agos preguntó: "${qObj.q}"`);
-
-      setTimeout(() => {
-        const typ = document.getElementById('chat-typing');
-        if (typ) {
-          typ.removeAttribute('id');
-          typ.textContent = qObj.a;
-        }
-        AudioManager.good();
-        if (controls) {
-          controls.innerHTML = `<div style="text-align:center; padding:12px; border-radius:14px; background:rgba(255,255,255,0.06); font-size:0.82rem; color:var(--sand);">
-            ⏳ Pregunta de hoy utilizada. Volvé mañana para otra.
-          </div>`;
-        }
-        if (feed) feed.scrollTop = feed.scrollHeight;
-      }, 1400);
-    }
-
-    /* =========================================================
-       MODAL GENÉRICO & EXPEDIENTE DE PISTAS
-       ========================================================= */
-    function openModal(title, html) {
-      if (activeCleanup) { activeCleanup(); activeCleanup = null; }
-      currentGameAutoComplete = null;
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').innerHTML = html;
-      document.getElementById('modal-backdrop').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      if (activeCleanup) { activeCleanup(); activeCleanup = null; }
-      currentGameAutoComplete = null;
-      document.getElementById('modal-backdrop').classList.add('hidden');
-      if (state.completedMissions.includes('m2') && !state.completedMissions.includes('m4') && !state.fakeNotifShown) {
-        setTimeout(() => triggerFakeNotification(false), 1500);
-      }
-    }
-
-    function openExpedienteModal() {
-      AudioManager.tap();
-      const unlocked = getMissionsConfig()
-        .filter(m => m.id !== 'm5' && state.completedMissions.includes(m.id))
-        .map(m => `<li style="margin-bottom:6px;"><strong>${m.title}:</strong> ${m.clue}</li>`)
-        .join('');
-
-      openModal('📁 Expediente de Pistas', `
-        <div style="display:flex; flex-direction:column; gap:11px; font-size:0.85rem;">
-          <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); padding:12px; border-radius:14px;">
-            <strong style="color:#6EE7B7;">✅ Confirmado:</strong>
-            <ul style="margin:6px 0 0 18px; color:var(--beige);">
-              <li>Tengo entre 22 y 26 años (inclusive).</li>
-              <li>Fondo de celu: mi mascota.</li>
-              <li>Uso stickers en mi vaso y reloj analógico.</li>
-              <li>${state.finalUnlocked ? 'SÍ estudio una Ingeniería 🎓 (Plot twist revelado).' : 'No estudio Ingeniería.'}</li>
-            </ul>
-          </div>
-          <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); padding:12px; border-radius:14px;">
-            <strong style="color:var(--sand);">❌ Descartado:</strong>
-            <p style="margin-top:5px; color:var(--text-muted);">
-              No estoy recibido/a • No estudio Ing. Industrial • No bajo a comer con vos • No tengo iPhone • No entré en junio • No soy mujer • Nos sentamos en ≠ mesa • Mi nombre empieza con "P".
-            </p>
-          </div>
-          <div style="background:rgba(255,92,147,0.12); border:1px solid rgba(255,92,147,0.35); padding:12px; border-radius:14px;">
-            <strong style="color:var(--pink-pastel);">🔎 Pistas de Misiones:</strong>
-            ${unlocked ? `<ul style="margin:6px 0 0 18px; color:var(--beige);">${unlocked}</ul>` : '<p style="margin-top:5px; color:var(--sand);">Todavía no completaste misiones.</p>'}
-          </div>
-        </div>
-      `);
-    }
-
-    /* =========================================================
-       5. LOS 5 MINIJUEGOS
+       DISPATCHER DE MINIJUEGOS
        ========================================================= */
     function openMission(id) {
       AudioManager.tap();
-      if (id === 'm1') launchM1LluviaSalada();
+      if (id === 'm1') launchM1Snacks();
       else if (id === 'm2') launchM2Memotest();
       else if (id === 'm3') launchM3Raspadita();
       else if (id === 'm4') launchM4Hangman();
       else if (id === 'm5') launchM5Safe();
     }
 
-    /* MISIÓN 1: LLUVIA SALADA (12 pts) + ROMPÉ EL HIELO */
-    function launchM1LluviaSalada() {
-      const m = getMissionsConfig().find(x => x.id === 'm1');
-      openModal('🥨 Misión 1: Lluvia Salada', `
-        <p style="font-size:0.84rem; color:var(--sand); margin-bottom:10px;">
-          Atrapá <strong>12 snacks salados</strong> (🥨🌮🍟🥜) y esquivá los dulces (🍩🧁).
+    /* MISIÓN 1: LLUVIA SALADA (VELOCIDAD TRANQUILA) + ROMPÉ EL HIELO */
+    function launchM1Snacks() {
+      const targetScore = 10;
+      openModal('🥨 Misión 1 • Lluvia Salada', `
+        <p style="font-size:0.82rem; color:var(--sand); margin-bottom:10px;">
+          Deslizá la bandeja para atrapar <strong>${targetScore} snacks salados</strong> y esquivá los dulces.
         </p>
-        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.88rem; margin-bottom:8px;">
-          <span>Puntos: <strong id="m1-sc" style="color:var(--gold);">0 / 12</strong></span>
-          <span style="color:var(--aqua); font-size:0.78rem;">Arrastrá o ◀ ▶</span>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.82rem; font-weight:800;">
+          <span style="color:var(--pink-pastel);">Salados: <span id="m1-score">0</span> / ${targetScore}</span>
+          <span style="color:var(--sand);">Deslizá ↔️</span>
         </div>
-        <div class="game-canvas-wrap"><canvas id="snacks-canvas"></canvas></div>
+        <div class="game-canvas-wrap">
+          <canvas id="snacks-canvas"></canvas>
+        </div>
       `);
 
       const canvas = document.getElementById('snacks-canvas');
       const ctx = canvas.getContext('2d');
-      canvas.width = canvas.parentElement.clientWidth;
-      canvas.height = canvas.parentElement.clientHeight;
+      let W = 0, H = 0;
+      const resize = () => {
+        const r = canvas.parentElement.getBoundingClientRect();
+        W = canvas.width = Math.max(240, Math.floor(r.width));
+        H = canvas.height = Math.max(260, Math.floor(r.height));
+      };
+      resize();
 
-      let score = 0, bx = canvas.width / 2;
-      const bw = 78;
+      let score = 0;
+      let trayX = W / 2;
+      const trayW = 78;
       const items = [];
-      let lastSpawn = 0, running = true, raf = null;
-      const salty = ['🥨', '🌮', '🍟', '🥜'];
-      const bad = ['🍩', '🧁'];
+      let rafId = null;
+      let lastSpawn = 0;
+      let finished = false;
+      const goodIcons = ['🥨', '🍟', '🌮', '🥜'];
+      const badIcons = ['🍩', '🧁'];
 
-      function showBreakIce() {
-        running = false;
-        if (raf) cancelAnimationFrame(raf);
+      const showIceBreakStep = () => {
+        if (finished) return;
+        finished = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        AudioManager.good();
+
         let hits = 0;
         const needed = 5;
-
-        document.getElementById('modal-body').innerHTML = `
-          <div style="text-align:center;">
-            <p style="font-size:0.86rem; color:var(--sand); margin-bottom:12px;">
-              ¡12 puntos! La pista quedó congelada atrás del vidrio:
+        const body = document.getElementById('modal-body');
+        body.innerHTML = `
+          <div style="text-align:center; display:flex; flex-direction:column; gap:12px;">
+            <div class="chip chip-aqua" style="align-self:center;">❄️ PISTA CONGELADA</div>
+            <p style="font-size:0.84rem; color:var(--sand);">
+              ¡Atrapaste los snacks! Ahora <strong>agitá el celu</strong> o tocá el bloque de hielo para romperlo:
             </p>
-            <div id="ice-box" class="ice-box">
-              <div style="font-size:2.4rem; margin-bottom:8px;">🧊</div>
-              <div style="font-weight:800; color:var(--beige); font-size:0.92rem;">
-                ❄️ Agitá el celu o tocá el hielo para romperlo
-              </div>
-              <div id="ice-prog" style="font-size:0.78rem; color:#BAE6FD; margin-top:8px; font-weight:700;">Grietas: 0 / 5</div>
+            <div id="ice-block" class="ice-box">
+              <div id="ice-emoji" style="font-size:3rem; margin-bottom:6px;">🧊</div>
+              <div id="ice-status" style="font-size:0.88rem; font-weight:800; color:#E0F2FE;">Hielo intacto (0 / ${needed})</div>
             </div>
           </div>
         `;
 
-        const hitIce = () => {
+        const iceEl = document.getElementById('ice-block');
+        const crack = () => {
           hits++;
-          AudioManager.iceCrack();
-          vibrate(30);
-          const p = document.getElementById('ice-prog');
-          if (p) p.textContent = `Grietas: ${Math.min(hits, needed)} / ${needed}`;
-          const box = document.getElementById('ice-box');
-          if (box) {
-            box.classList.remove('screen-shake');
-            void box.offsetWidth;
-            box.classList.add('screen-shake');
+          AudioManager.tap();
+          vibrate(35);
+          if (iceEl) {
+            iceEl.style.transform = `scale(${1 - hits * 0.02}) rotate(${hits % 2 === 0 ? 2 : -2}deg)`;
+            setTimeout(() => { if (iceEl) iceEl.style.transform = ''; }, 110);
           }
+          const st = document.getElementById('ice-status');
+          if (st) st.textContent = `Rompiendo... (${Math.min(hits, needed)} / ${needed})`;
+
           if (hits >= needed) {
             window.removeEventListener('devicemotion', onMotion);
+            AudioManager.fanfare();
+            launchConfetti(55);
             completeMission('m1');
-            document.getElementById('modal-body').innerHTML = `
-              <div style="text-align:center; padding:8px 0;">
-                <div style="font-size:2.4rem;">♌❄️</div>
-                <h4 style="font-size:1.15rem; margin:8px 0; color:var(--beige);">¡Hielo roto!</h4>
-                <div class="clue-box" style="text-align:left; margin:14px 0;"><strong>🔎 Pista #1:</strong><br>${m.clue}</div>
-                <button class="btn btn-primary" style="width:100%;" onclick="closeModal()">Guardar en mi Expediente</button>
+            body.innerHTML = `
+              <div style="text-align:center; display:flex; flex-direction:column; gap:12px;">
+                <div class="chip chip-green" style="align-self:center;">✅ ¡PISTA DESBLOQUEADA!</div>
+                <div style="background:rgba(255,92,147,0.16); border:1px solid var(--pink); border-radius:16px; padding:18px; font-size:1.05rem; font-weight:800; color:var(--beige);">
+                  Cumplo años en pleno invierno y soy de Leo ♌❄️
+                </div>
+                <button class="btn btn-beige" style="width:100%;" onclick="closeModal()">Guardar en Expediente</button>
               </div>
             `;
           }
         };
 
         let lastShake = 0;
-        const onMotion = (e) => {
-          const a = e.accelerationIncludingGravity;
-          if (!a) return;
-          const mag = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0);
-          if (mag > 26 && Date.now() - lastShake > 350) {
+        const onMotion = (ev) => {
+          const acc = ev.accelerationIncludingGravity;
+          if (!acc) return;
+          const mag = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+          if (mag > 25 && Date.now() - lastShake > 350) {
             lastShake = Date.now();
-            hitIce();
+            crack();
           }
         };
 
-        document.getElementById('ice-box').addEventListener('click', hitIce);
+        if (iceEl) iceEl.addEventListener('click', crack);
         window.addEventListener('devicemotion', onMotion);
         activeCleanup = () => window.removeEventListener('devicemotion', onMotion);
-        currentGameAutoComplete = () => { hits = needed - 1; hitIce(); };
-      }
-
-      currentGameAutoComplete = showBreakIce;
-
-      const moveTo = (cx) => {
-        const r = canvas.getBoundingClientRect();
-        bx = Math.max(bw / 2, Math.min(canvas.width - bw / 2, cx - r.left));
-      };
-      const onPtr = (e) => moveTo(e.clientX);
-      const onTouch = (e) => { if (e.touches[0]) moveTo(e.touches[0].clientX); };
-      const onKey = (e) => {
-        if (e.key === 'ArrowLeft') bx = Math.max(bw / 2, bx - 28);
-        if (e.key === 'ArrowRight') bx = Math.min(canvas.width - bw / 2, bx + 28);
+        currentGameAutoComplete = () => { hits = needed - 1; crack(); };
       };
 
-      canvas.addEventListener('pointermove', onPtr);
-      canvas.addEventListener('pointerdown', onPtr);
-      canvas.addEventListener('touchmove', onTouch, { passive: true });
-      window.addEventListener('keydown', onKey);
-      activeCleanup = () => { running = false; if (raf) cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); };
+      const onMove = (clientX) => {
+        const rect = canvas.getBoundingClientRect();
+        trayX = Math.max(trayW / 2, Math.min(W - trayW / 2, clientX - rect.left));
+      };
 
-      function loop(ts) {
-        if (!running) return;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'rgba(230, 213, 195, 0.2)';
-        ctx.fillRect(0, canvas.height - 32, canvas.width, 32);
+      canvas.addEventListener('pointermove', e => onMove(e.clientX));
+      canvas.addEventListener('pointerdown', e => onMove(e.clientX));
+      window.addEventListener('resize', resize);
 
-        if (ts - lastSpawn > 900) {
+      const loop = (ts) => {
+        if (finished) return;
+        ctx.clearRect(0, 0, W, H);
+
+        if (ts - lastSpawn > 720) {
           lastSpawn = ts;
-          const isBad = Math.random() < 0.22;
+          const isBad = Math.random() < 0.24;
           items.push({
-            x: 24 + Math.random() * (canvas.width - 48),
+            x: 24 + Math.random() * (W - 48),
             y: -20,
-            vy: 1.3 + Math.random() * 0.9,
-            isBad,
-            ic: isBad ? bad[Math.floor(Math.random() * bad.length)] : salty[Math.floor(Math.random() * salty.length)]
+            vy: 1.4 + Math.random() * 0.9,
+            bad: isBad,
+            icon: isBad
+              ? badIcons[Math.floor(Math.random() * badIcons.length)]
+              : goodIcons[Math.floor(Math.random() * goodIcons.length)]
           });
         }
 
-        ctx.fillStyle = '#FF5C93';
+        // Bandeja
+        ctx.fillStyle = '#F5EFE6';
         ctx.beginPath();
-        ctx.roundRect(bx - bw / 2, canvas.height - 44, bw, 26, 12);
+        ctx.roundRect(trayX - trayW / 2, H - 34, trayW, 14, 7);
         ctx.fill();
-        ctx.font = '18px sans-serif';
+        ctx.fillStyle = '#FF5C93';
+        ctx.fillRect(trayX - trayW / 2 + 8, H - 34, trayW - 16, 4);
+
+        ctx.font = '26px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('🧺', bx, canvas.height - 25);
+        ctx.textBaseline = 'middle';
 
         for (let i = items.length - 1; i >= 0; i--) {
           const it = items[i];
           it.y += it.vy;
-          ctx.font = '25px sans-serif';
-          ctx.fillText(it.ic, it.x, it.y);
+          ctx.fillText(it.icon, it.x, it.y);
 
-          if (it.y > canvas.height - 54 && it.y < canvas.height - 12 && Math.abs(it.x - bx) < bw / 2 + 16) {
+          const caught = it.y >= H - 44 && it.y <= H - 14 && Math.abs(it.x - trayX) <= trayW / 2 + 12;
+          if (caught) {
             items.splice(i, 1);
-            if (it.isBad) { score = Math.max(0, score - 1); AudioManager.bad(); }
-            else { score++; AudioManager.good(); }
-            const el = document.getElementById('m1-sc');
-            if (el) el.textContent = `${score} / 12`;
-            if (score >= 12) { showBreakIce(); return; }
-          } else if (it.y > canvas.height + 20) items.splice(i, 1);
+            if (it.bad) {
+              score = Math.max(0, score - 1);
+              AudioManager.bad();
+              vibrate(40);
+            } else {
+              score++;
+              AudioManager.tap();
+              vibrate(15);
+            }
+            const scEl = document.getElementById('m1-score');
+            if (scEl) scEl.textContent = score;
+            if (score >= targetScore) {
+              showIceBreakStep();
+              return;
+            }
+          } else if (it.y > H + 26) {
+            items.splice(i, 1);
+          }
         }
-        raf = requestAnimationFrame(loop);
-      }
-      raf = requestAnimationFrame(loop);
+        rafId = requestAnimationFrame(loop);
+      };
+
+      rafId = requestAnimationFrame(loop);
+      activeCleanup = () => {
+        finished = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', resize);
+      };
+      currentGameAutoComplete = showIceBreakStep;
     }
 
-    /* MISIÓN 2: MEMOTEST PLAYERO (8 PARES) */
+    /* MISIÓN 2: MEMOTEST PLAYERO (4x4) */
     function launchM2Memotest() {
-      const m = getMissionsConfig().find(x => x.id === 'm2');
-      const icons = ['🏖️', '🥨', '💻', '🎧', '⌚', '🐾', '🕶️', '🌊'];
+      const icons = ['🏖️', '🥨', '💻', '⌚', '🐾', '🕶️', '🥤', '🐚'];
       const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
 
-      openModal('🏖️ Misión 2: Memotest Playero', `
-        <p style="font-size:0.84rem; color:var(--sand); margin-bottom:8px;">Encontrá los 8 pares en el tablero.</p>
-        <div class="memo-grid" id="memo-grid"></div>
+      openModal('🏖️ Misión 2 • Memotest Playero', `
+        <p style="font-size:0.82rem; color:var(--sand); margin-bottom:8px;">
+          Encontrá los 8 pares para destrabar la pista de hoy.
+        </p>
+        <div style="font-size:0.8rem; font-weight:800; color:var(--pink-pastel); margin-bottom:6px;">
+          Pares encontrados: <span id="m2-pairs">0</span> / 8
+        </div>
+        <div class="memo-grid" id="memo-grid">
+          ${deck.map((ic, idx) => `
+            <div class="memo-card" data-idx="${idx}" data-ic="${ic}">
+              <div class="memo-inner">
+                <div class="memo-face memo-front">🌊</div>
+                <div class="memo-face memo-back" style="font-size:1.55rem;">${ic}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
       `);
 
-      function winM2() {
+      let first = null;
+      let lock = false;
+      let matched = 0;
+
+      const winM2 = () => {
+        AudioManager.fanfare();
+        launchConfetti(55);
         completeMission('m2');
         document.getElementById('modal-body').innerHTML = `
-          <div style="text-align:center; padding:8px 0;">
-            <div style="font-size:2.4rem;">💻✨</div>
-            <h4 style="font-size:1.15rem; margin:8px 0; color:var(--beige);">¡Memotest resuelto!</h4>
-            <div class="clue-box" style="text-align:left; margin:14px 0;"><strong>🔎 Pista #2:</strong><br>${m.clue}</div>
-            <button class="btn btn-primary" style="width:100%;" onclick="closeModal()">Guardar en mi Expediente</button>
+          <div style="text-align:center; display:flex; flex-direction:column; gap:12px;">
+            <div class="chip chip-green" style="align-self:center;">✅ ¡PISTA DESBLOQUEADA!</div>
+            <div style="background:rgba(255,92,147,0.16); border:1px solid var(--pink); border-radius:16px; padding:18px; font-size:0.96rem; font-weight:700; color:var(--beige); line-height:1.45;">
+              Gemini y yo nos tomamos el atrevimiento de meterle horas para que quede bonito, pero como verás me gusta el mundo de la computación 💻
+            </div>
+            <button class="btn btn-beige" style="width:100%;" onclick="closeModal()">Guardar en Expediente</button>
           </div>
         `;
-      }
-      currentGameAutoComplete = winM2;
+      };
 
-      const grid = document.getElementById('memo-grid');
-      let first = null, lock = false, pairs = 0;
-
-      deck.forEach(ic => {
-        const card = document.createElement('div');
-        card.className = 'memo-card';
-        card.dataset.ic = ic;
-        card.innerHTML = `<div class="memo-inner"><div class="memo-face memo-front">🐚</div><div class="memo-face memo-back" style="font-size:1.45rem;">${ic}</div></div>`;
-        card.onclick = () => {
+      document.querySelectorAll('#memo-grid .memo-card').forEach(card => {
+        card.addEventListener('click', () => {
           if (lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
           card.classList.add('flipped');
-          AudioManager.flip();
-          if (!first) first = card;
-          else {
-            lock = true;
-            if (first.dataset.ic === card.dataset.ic) {
-              first.classList.add('matched'); card.classList.add('matched');
-              AudioManager.good();
-              pairs++; first = null; lock = false;
-              if (pairs === icons.length) setTimeout(winM2, 340);
-            } else {
-              setTimeout(() => {
-                first.classList.remove('flipped'); card.classList.remove('flipped');
-                first = null; lock = false;
-              }, 580);
-            }
+          AudioManager.tap();
+
+          if (!first) {
+            first = card;
+            return;
           }
-        };
-        grid.appendChild(card);
+
+          if (first.dataset.ic === card.dataset.ic) {
+            first.classList.add('matched');
+            card.classList.add('matched');
+            matched++;
+            AudioManager.good();
+            vibrate(20);
+            const el = document.getElementById('m2-pairs');
+            if (el) el.textContent = matched;
+            first = null;
+            if (matched === 8) setTimeout(winM2, 420);
+          } else {
+            lock = true;
+            const prev = first;
+            first = null;
+            setTimeout(() => {
+              prev.classList.remove('flipped');
+              card.classList.remove('flipped');
+              lock = false;
+            }, 620);
+          }
+        });
       });
+
+      currentGameAutoComplete = winM2;
     }
 
-    /* MISIÓN 3: RASPADITA EN LA ARENA (>55% + RESPALDO) */
+    /* MISIÓN 3: RASPADITA EN LA ARENA */
     function launchM3Raspadita() {
-      const m = getMissionsConfig().find(x => x.id === 'm3');
-      openModal('☀️ Misión 3: Raspadita en la Arena', `
-        <p style="font-size:0.84rem; color:var(--sand); margin-bottom:10px;">Raspá la arena con el dedo o mouse para descubrir la pista.</p>
+      openModal('🐚 Misión 3 • Raspadita en la Arena', `
+        <p style="font-size:0.82rem; color:var(--sand); margin-bottom:10px;">
+          Pasá el dedo sobre la arena para descubrir la pista escondida debajo.
+        </p>
         <div class="scratch-wrap">
           <div class="scratch-secret">
-            <div style="font-size:1.7rem; margin-bottom:6px;">🎧📞</div>
-            <div style="font-size:0.87rem; font-weight:700; color:var(--beige);">${m.clue}</div>
+            <div style="font-size:1.8rem; margin-bottom:6px;">🎧📞</div>
+            <div style="font-size:0.94rem; font-weight:800; color:var(--beige); line-height:1.35;">
+              No compartimos tantas charlas mano a mano, pero soy habitual oyente de tus llamadas con clientes
+            </div>
           </div>
           <canvas id="scratch-canvas"></canvas>
         </div>
-        <div id="scratch-pct" style="text-align:center; font-size:0.82rem; color:var(--sand); margin:10px 0;">Raspado: 0%</div>
-        <button id="scratch-backup-btn" class="btn btn-ghost" style="width:100%; padding:10px; font-size:0.82rem;">Terminar de destapar</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+          <span id="m3-pct" style="font-size:0.8rem; font-weight:800; color:var(--sand);">Raspado: 0%</span>
+          <button id="m3-done-btn" class="btn btn-beige hidden" style="padding:8px 14px; font-size:0.8rem;" onclick="closeModal()">Guardar en Expediente</button>
+        </div>
       `);
 
       const canvas = document.getElementById('scratch-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = canvas.parentElement.clientWidth;
-      canvas.height = canvas.parentElement.clientHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(240, Math.floor(rect.width));
+      canvas.height = Math.max(180, Math.floor(rect.height));
 
+      // Capa de arena
       const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, '#E6D5C3'); grad.addColorStop(1, '#C5A373');
+      grad.addColorStop(0, '#E6D5C3');
+      grad.addColorStop(1, '#C5A989');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#5C4426';
+
+      for (let i = 0; i < 320; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(120,85,55,0.22)' : 'rgba(255,255,255,0.25)';
+        ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 2.5, 2.5);
+      }
+      ctx.fillStyle = '#3F2E21';
       ctx.font = 'bold 16px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🏖️ RASPÁ LA ARENA ACÁ', canvas.width / 2, canvas.height / 2 + 6);
+      ctx.fillText('🏖️ Raspá la arena con el dedo 🏖️', canvas.width / 2, canvas.height / 2);
 
-      let drawing = false, done = false, checks = 0;
+      let drawing = false;
+      let won = false;
+      let strokes = 0;
 
-      function winM3() {
-        if (done) return;
-        done = true;
+      const winM3 = () => {
+        if (won) return;
+        won = true;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        AudioManager.fanfare();
+        launchConfetti(50);
         completeMission('m3');
-        const el = document.getElementById('scratch-pct');
-        if (el) el.innerHTML = `<strong style="color:#6EE7B7;">✅ Pista guardada en tu Expediente</strong>`;
-        const b = document.getElementById('scratch-backup-btn');
-        if (b) { b.textContent = 'Cerrar'; b.onclick = closeModal; }
-      }
-      currentGameAutoComplete = winM3;
-      document.getElementById('scratch-backup-btn').onclick = winM3;
+        const el = document.getElementById('m3-pct');
+        if (el) el.textContent = '✅ ¡Pista revelada!';
+        const btn = document.getElementById('m3-done-btn');
+        if (btn) btn.classList.remove('hidden');
+      };
 
       function scratch(cx, cy) {
-        if (done) return;
+        if (won) return;
         const r = canvas.getBoundingClientRect();
+        const x = (cx - r.left) * (canvas.width / r.width);
+        const y = (cy - r.top) * (canvas.height / r.height);
         ctx.globalCompositeOperation = 'destination-out';
         ctx.beginPath();
-        ctx.arc(cx - r.left, cy - r.top, 26, 0, Math.PI * 2);
+        ctx.arc(x, y, 26, 0, Math.PI * 2);
         ctx.fill();
-        if (++checks % 6 === 0) {
-          const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+        strokes++;
+        if (strokes % 6 === 0) {
+          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
           let cleared = 0;
-          for (let i = 3; i < d.length; i += 16) if (d[i] === 0) cleared++;
-          const pct = Math.min(100, Math.round((cleared / (d.length / 16)) * 100));
-          const el = document.getElementById('scratch-pct');
+          const step = 16;
+          for (let i = 3; i < data.length; i += 4 * step) {
+            if (data[i] === 0) cleared++;
+          }
+          const total = data.length / (4 * step);
+          const pct = Math.min(100, Math.round((cleared / total) * 100));
+          const el = document.getElementById('m3-pct');
           if (el) el.textContent = `Raspado: ${pct}%`;
           if (pct > 55) winM3();
         }
       }
 
+      const onUp = () => { drawing = false; };
       canvas.addEventListener('pointerdown', e => { drawing = true; scratch(e.clientX, e.clientY); });
       canvas.addEventListener('pointermove', e => { if (drawing) scratch(e.clientX, e.clientY); });
-      window.addEventListener('pointerup', () => { drawing = false; });
+      window.addEventListener('pointerup', onUp);
+      activeCleanup = () => window.removeEventListener('pointerup', onUp);
+      currentGameAutoComplete = winM3;
     }
 
-    /* MISIÓN 4: EL AHORCADO SECRETO ("MENTIRA") + 3 FASES */
+    /* MISIÓN 4: EL AHORCADO SECRETO ("MENTIRA") + SUSTO 3-2-1 + CORTE DE ALARMA A 2.5s */
+    let confessionStep = 0;
+    let alarmCutoffTimer = null;
+    let preScareInterval = null;
+
     function launchM4Hangman() {
-      const SECRET = 'MENTIRA';
-      const ALPHABET = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+      const word = 'MENTIRA';
       const guessed = new Set();
       let errors = 0;
-      const MAX_ERR = 6;
+      const maxErrors = 6;
+      const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
 
-      function renderHangman() {
-        const parts = [
-          `<circle cx="110" cy="46" r="14" stroke="#FF5C93" stroke-width="3" fill="none"/>`,
-          `<line x1="110" y1="60" x2="110" y2="104" stroke="#FF5C93" stroke-width="3"/>`,
-          `<line x1="110" y1="72" x2="88" y2="90" stroke="#FF5C93" stroke-width="3"/>`,
-          `<line x1="110" y1="72" x2="132" y2="90" stroke="#FF5C93" stroke-width="3"/>`,
-          `<line x1="110" y1="104" x2="90" y2="132" stroke="#FF5C93" stroke-width="3"/>`,
-          `<line x1="110" y1="104" x2="130" y2="132" stroke="#FF5C93" stroke-width="3"/>`
-        ];
+      const renderHangman = () => {
+        const blanks = word.split('').map(ch => `
+          <div class="hm-letter">${guessed.has(ch) ? ch : ''}</div>
+        `).join('');
 
-        const blanks = SECRET.split('').map(ch => `<div class="hm-letter">${guessed.has(ch) ? ch : ''}</div>`).join('');
-        const keys = ALPHABET.map(l => {
-          let cls = 'hm-key';
-          if (guessed.has(l)) cls += SECRET.includes(l) ? ' used-ok' : ' used-bad';
-          return `<button class="${cls}" ${guessed.has(l) || errors >= MAX_ERR ? 'disabled' : ''} onclick="guessHangmanLetter('${l}')">${l}</button>`;
+        const keys = alphabet.map(ch => {
+          const isUsed = guessed.has(ch);
+          const cls = isUsed ? (word.includes(ch) ? 'used-ok' : 'used-bad') : '';
+          return `<button class="hm-key ${cls}" data-key="${ch}" ${isUsed ? 'disabled' : ''}>${ch}</button>`;
         }).join('');
 
-        openModal('⚠️ Misión 4: El Ahorcado Secreto', `
-          <p style="font-size:0.84rem; color:var(--sand); text-align:center; margin-bottom:8px;">
-            Pista: <strong>Algo que pasó en el primer papelito...</strong>
+        openModal('🚨 Misión 4 • Palabra Clasificada', `
+          <p style="font-size:0.82rem; color:var(--sand); margin-bottom:8px;">
+            Adiviná la palabra secreta de 7 letras para desencriptar la transmisión del lunes.
           </p>
-          <div style="display:flex; justify-content:center;">
-            <svg width="160" height="142" viewBox="0 0 170 150">
-              <line x1="20" y1="142" x2="140" y2="142" stroke="#E6D5C3" stroke-width="3"/>
-              <line x1="45" y1="142" x2="45" y2="16" stroke="#E6D5C3" stroke-width="3"/>
-              <line x1="45" y1="16" x2="110" y2="16" stroke="#E6D5C3" stroke-width="3"/>
-              <line x1="110" y1="16" x2="110" y2="32" stroke="#E6D5C3" stroke-width="3"/>
-              ${parts.slice(0, errors).join('')}
-            </svg>
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; color:var(--pink-pastel); margin-bottom:6px;">
+            <span>Intentos fallidos: ${errors} / ${maxErrors}</span>
+            <span>Pista: algo que no era verdad</span>
           </div>
-          <div style="text-align:center; font-size:0.78rem; color:var(--text-muted);">Intentos restantes: <strong>${MAX_ERR - errors}</strong></div>
           <div class="hangman-blanks">${blanks}</div>
-          ${errors >= MAX_ERR
-            ? `<button class="btn btn-primary" style="width:100%;" onclick="retryHangman()">Reintentar 🔄</button>`
-            : `<div class="hm-keyboard">${keys}</div>`}
+          <div class="hm-keyboard" id="hm-keyboard">${keys}</div>
         `);
 
-        currentGameAutoComplete = () => { closeModal(); triggerDay21WarningCinematic(); };
-      }
+        document.querySelectorAll('#hm-keyboard .hm-key').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ch = btn.getAttribute('data-key');
+            if (guessed.has(ch)) return;
+            guessed.add(ch);
+            if (word.includes(ch)) {
+              AudioManager.good();
+            } else {
+              errors++;
+              AudioManager.bad();
+              vibrate(35);
+            }
 
-      window.retryHangman = () => {
-        guessed.clear();
-        errors = 0;
-        AudioManager.tap();
-        renderHangman();
-      };
+            const won = word.split('').every(c => guessed.has(c));
+            if (won) {
+              closeModal();
+              startWarningSequence();
+            } else if (errors >= maxErrors) {
+              showToast('😅 Te quedaste sin intentos, ¡probá de nuevo!');
+              setTimeout(launchM4Hangman, 650);
+            } else {
+              renderHangman();
+            }
+          });
+        });
 
-      window.guessHangmanLetter = (letter) => {
-        if (guessed.has(letter) || errors >= MAX_ERR) return;
-        guessed.add(letter);
-        if (SECRET.includes(letter)) {
-          AudioManager.good();
-          const won = SECRET.split('').every(ch => guessed.has(ch));
-          renderHangman();
-          if (won) setTimeout(() => { closeModal(); triggerDay21WarningCinematic(); }, 320);
-        } else {
-          errors++;
-          AudioManager.bad();
-          renderHangman();
-        }
+        currentGameAutoComplete = () => {
+          closeModal();
+          startWarningSequence();
+        };
       };
 
       renderHangman();
     }
 
-    const CONFESSION_STEPS = [
-      '<div style="color:#fff;">🚨 SECRETO CONFIDENCIAL</div><div style="color:#EF4444; margin-top:8px;">DESBLOQUEADO</div>',
-      '<div>Tengo que confesarte algo...</div>',
-      '<div>Una de las pistas que te di al principio era</div><div style="color:#F472B6; font-weight:900; margin-top:10px; font-size:1.3em;">FALSA.</div>',
-      '<div>Tuve que mentirte porque pensé que ya sospechabas demasiado.</div>',
-      '<div>¿Cuál habrá sido? Mañana 22 se revela todo. Guardate tus sospechas...</div>'
-    ];
-    let confessionStepIdx = 0;
-    let preScareInterval = null;
-    let alarmCutoffTimer = null;
-
-    function stopAlarmVisualsAndAudio() {
-      clearTimeout(alarmCutoffTimer);
+    function stopAlarmEffects() {
       AudioManager.stopSiren();
-      document.getElementById('warning-vignette').classList.add('hidden');
-      document.getElementById('hazard-top').classList.add('hidden');
-      document.getElementById('hazard-bottom').classList.add('hidden');
-      document.getElementById('warning-overlay').classList.remove('screen-shake');
+      if (alarmCutoffTimer) { clearTimeout(alarmCutoffTimer); alarmCutoffTimer = null; }
+      const overlay = document.getElementById('warning-overlay');
+      const vig = document.getElementById('warning-vignette');
+      if (overlay) overlay.classList.remove('screen-shake');
+      if (vig) vig.classList.add('hidden');
     }
 
-    function triggerDay21WarningCinematic() {
-      clearInterval(preScareInterval);
-      clearTimeout(alarmCutoffTimer);
-      AudioManager.stopAllMusic();
+    function startWarningSequence() {
+      confessionStep = 0;
+      if (preScareInterval) clearInterval(preScareInterval);
+      stopAlarmEffects();
+      AudioManager.stopMusic();
 
-      const ov = document.getElementById('warning-overlay');
-      ov.classList.remove('hidden', 'screen-shake');
-      document.getElementById('warning-vignette').classList.add('hidden');
-      document.getElementById('hazard-top').classList.add('hidden');
-      document.getElementById('hazard-bottom').classList.add('hidden');
-      document.getElementById('warning-phase-2').classList.add('hidden');
-      document.getElementById('warning-phase-1').classList.remove('hidden');
+      const overlay = document.getElementById('warning-overlay');
+      const phase1 = document.getElementById('warning-phase-1');
+      const phase2 = document.getElementById('warning-phase-2');
+      const hTop = document.getElementById('hazard-top');
+      const hBot = document.getElementById('hazard-bottom');
+      const numEl = document.getElementById('pre-scare-countdown');
+
+      overlay.classList.remove('hidden');
+      phase1.classList.remove('hidden');
+      phase2.classList.add('hidden');
+      hTop.classList.add('hidden');
+      hBot.classList.add('hidden');
 
       let count = 3;
-      const numEl = document.getElementById('pre-scare-countdown');
-      numEl.textContent = String(count);
+      numEl.textContent = '3';
       AudioManager.tick();
       vibrate(40);
 
       preScareInterval = setInterval(() => {
         count--;
-        if (count >= 1) {
+        if (count > 0) {
           numEl.textContent = String(count);
           AudioManager.tick();
           vibrate(40);
         } else {
           clearInterval(preScareInterval);
-          document.getElementById('warning-phase-1').classList.add('hidden');
-          document.getElementById('warning-vignette').classList.remove('hidden');
-          document.getElementById('hazard-top').classList.remove('hidden');
-          document.getElementById('hazard-bottom').classList.remove('hidden');
-          document.getElementById('warning-phase-2').classList.remove('hidden');
-          ov.classList.add('screen-shake');
-          AudioManager.startSiren();
-          vibrate([120, 60, 180]);
-          confessionStepIdx = 0;
-          renderConfessionStep();
-
-          // Corte automático obligatorio de alarma a los 2.5 segundos
-          alarmCutoffTimer = setTimeout(stopAlarmVisualsAndAudio, 2500);
+          preScareInterval = null;
+          triggerRedAlertImpact();
         }
       }, 1000);
     }
 
-    function renderConfessionStep() {
-      const badge = document.getElementById('warning-badge');
-      badge.textContent = confessionStepIdx === 0 ? '🚨 ALERTA DEL SISTEMA' : '📡 TRANSMISIÓN ENCRIPTADA';
-      const el = document.getElementById('cinematic-text');
-      el.style.animation = 'none';
-      void el.offsetWidth;
-      el.style.animation = 'kineticIn 0.42s ease forwards';
-      el.innerHTML = CONFESSION_STEPS[confessionStepIdx];
-      document.getElementById('cinematic-next-btn').textContent =
-        confessionStepIdx === CONFESSION_STEPS.length - 1 ? 'Guardar en mi Expediente 📁' : 'Continuar →';
+    function triggerRedAlertImpact() {
+      const overlay = document.getElementById('warning-overlay');
+      const phase1 = document.getElementById('warning-phase-1');
+      const phase2 = document.getElementById('warning-phase-2');
+      const vig = document.getElementById('warning-vignette');
+      const hTop = document.getElementById('hazard-top');
+      const hBot = document.getElementById('hazard-bottom');
+
+      phase1.classList.add('hidden');
+      phase2.classList.remove('hidden');
+      vig.classList.remove('hidden');
+      hTop.classList.remove('hidden');
+      hBot.classList.remove('hidden');
+      overlay.classList.add('screen-shake');
+
+      AudioManager.startSiren();
+      vibrate([120, 60, 120, 60, 160]);
+
+      confessionStep = 0;
+      renderConfessionStep();
+
+      // Corta automáticamente la sirena y el parpadeo rojo a los 2.5 segundos
+      alarmCutoffTimer = setTimeout(() => {
+        stopAlarmEffects();
+      }, 2500);
     }
 
-    function advanceConfessionStep() {
-      stopAlarmVisualsAndAudio();
-      AudioManager.tap();
-      if (confessionStepIdx < CONFESSION_STEPS.length - 1) {
-        confessionStepIdx++;
-        renderConfessionStep();
+    function renderConfessionStep() {
+      const badge = document.getElementById('warning-badge');
+      const txt = document.getElementById('cinematic-text');
+      const btn = document.getElementById('cinematic-next-btn');
+
+      if (confessionStep === 0) {
+        badge.textContent = '🚨 ALERTA DEL SISTEMA';
+        txt.innerHTML = `
+          <div style="color:#FCA5A5; font-size:0.95rem; letter-spacing:0.08em; margin-bottom:8px;">SISTEMA COMPROMETIDO</div>
+          <div style="color:#FFFFFF; font-size:clamp(1.3rem, 5.5vw, 1.65rem);">CONFESIÓN DESBLOQUEADA</div>
+        `;
+        btn.textContent = 'Leer transmisión →';
+      } else if (confessionStep === 1) {
+        badge.textContent = '🔴 TRANSMISIÓN ENCRIPTADA';
+        txt.innerHTML = `
+          <div>Una de las pistas que te di al principio era</div>
+          <div style="color:var(--pink-pastel); font-size:1.7rem; margin-top:6px;">FALSA.</div>
+        `;
+        btn.textContent = 'Siguiente →';
+      } else if (confessionStep === 2) {
+        badge.textContent = '🔴 TRANSMISIÓN ENCRIPTADA';
+        txt.innerHTML = `
+          <div>Tuve que mentirte porque pensé que ya sospechabas...</div>
+        `;
+        btn.textContent = 'Siguiente →';
       } else {
-        document.getElementById('warning-overlay').classList.add('hidden');
-        AudioManager.playScene('hub');
-        completeMission('m4');
+        badge.textContent = '🔴 TRANSMISIÓN ENCRIPTADA';
+        txt.innerHTML = `
+          <div>¿Cuál habrá sido la mentira?</div>
+          <div style="color:var(--sand); font-size:1rem; margin-top:10px; font-weight:600;">Mañana 22 se revela todo. Guardate tus sospechas...</div>
+        `;
+        btn.textContent = 'Guardar en mi Expediente 📁';
       }
     }
 
-    /* MISIÓN 5: CERRADURA DE PRECISIÓN (SOL-22) + CRYPTEX (DJB2) */
-    function launchM5Safe() {
-      if (!state.m5DialDone) renderM5SafeDial();
-      else renderM5Cryptex();
+    function advanceConfessionStep() {
+      stopAlarmEffects();
+      AudioManager.tap();
+      confessionStep++;
+      if (confessionStep <= 3) {
+        renderConfessionStep();
+      } else {
+        document.getElementById('warning-overlay').classList.add('hidden');
+        completeMission('m4');
+        if (soundEnabled) AudioManager.playScene('hub');
+        showToast('📁 Confesión guardada en tu Expediente');
+      }
     }
 
-    function renderM5SafeDial() {
-      openModal('🔐 Paso 1: Cerradura de Precisión', `
-        <p style="font-size:0.84rem; color:var(--sand); text-align:center; margin-bottom:10px;">
-          Tocá <strong>Frenar</strong> cuando el punto pase por la zona rosa en los 3 anillos.
+    /* MISIÓN 5: LA CAJA FUERTE (CERRADURA 3 ANILLOS + CRYPTEX 3 RUEDAS) */
+    function launchM5Safe() {
+      if (state.finalUnlocked) {
+        FinalWrapped.open();
+        return;
+      }
+
+      if (state.m5DialDone) {
+        renderM5Cryptex();
+        return;
+      }
+
+      openModal('🔐 Misión Final • Paso 1: Cerradura Digital', `
+        <p style="font-size:0.82rem; color:var(--sand); margin-bottom:10px;">
+          Frená la aguja dentro de la zona rosa <strong>3 veces seguidas</strong> para generar el Código Digital (A).
         </p>
         <div class="safe-dial-wrap">
+          <div style="font-size:0.84rem; font-weight:800; color:var(--pink-pastel);">
+            Anillos destrabados: <span id="m5-rings">0</span> / 3
+          </div>
           <canvas id="safe-canvas" width="245" height="245"></canvas>
-          <div id="safe-ring-label" class="chip chip-pink">Anillo 1 de 3</div>
-          <button class="btn btn-primary" style="width:100%;" id="safe-stop-btn">Frenar 🛑</button>
+          <button id="safe-stop-btn" class="btn btn-primary" style="width:100%;">🔓 Detener aguja</button>
         </div>
       `);
 
       const canvas = document.getElementById('safe-canvas');
       const ctx = canvas.getContext('2d');
-      const cx = 122.5, cy = 122.5;
-      const radii = [100, 74, 48];
-      const targets = [
-        { start: 0.4, size: 1.0 },
-        { start: 2.7, size: 0.9 },
-        { start: 4.4, size: 0.85 }
-      ];
-      let ringIdx = 0, angle = 0, speed = 0.038, running = true, raf = null;
+      let ringsDone = 0;
+      let angle = 0;
+      let targetStart = Math.random() * Math.PI * 1.4;
+      const targetArc = 0.72;
+      let speed = 0.042;
+      let rafId = null;
 
-      function completeDial() {
-        running = false;
+      const drawDial = () => {
+        ctx.clearRect(0, 0, 245, 245);
+        const cx = 122.5, cy = 122.5, r = 92;
+
+        // Fondo del dial
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+        ctx.fillStyle = '#14141B';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(245,239,230,0.2)';
+        ctx.stroke();
+
+        // Pista base
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.lineWidth = 16;
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        ctx.stroke();
+
+        // Zona objetivo
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, targetStart, targetStart + targetArc);
+        ctx.lineWidth = 18;
+        ctx.strokeStyle = '#FF5C93';
+        ctx.stroke();
+
+        // Aguja
+        const nx = cx + Math.cos(angle) * (r + 2);
+        const ny = cy + Math.sin(angle) * (r + 2);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(nx, ny);
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#FBBF24';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#F5EFE6';
+        ctx.fill();
+
+        angle = (angle + speed) % (Math.PI * 2);
+        rafId = requestAnimationFrame(drawDial);
+      };
+
+      rafId = requestAnimationFrame(drawDial);
+
+      const finishDial = () => {
+        if (rafId) cancelAnimationFrame(rafId);
         state.m5DialDone = true;
         saveState();
         AudioManager.fanfare();
-        showToast('🔓 Código Digital (A) obtenido: SOL-22');
+        vibrate([40, 40, 60]);
         renderM5Cryptex();
-      }
-      currentGameAutoComplete = completeDial;
-      activeCleanup = () => { running = false; if (raf) cancelAnimationFrame(raf); };
-
-      document.getElementById('safe-stop-btn').onclick = () => {
-        const norm = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        const t = targets[ringIdx];
-        if (norm >= t.start && norm <= (t.start + t.size)) {
-          AudioManager.tick();
-          vibrate(30);
-          ringIdx++;
-          speed += 0.012;
-          if (ringIdx >= 3) { completeDial(); return; }
-          document.getElementById('safe-ring-label').textContent = `Anillo ${ringIdx + 1} de 3`;
-        } else {
-          AudioManager.bad();
-          showToast('Casi, frenalo dentro de la zona rosa');
-        }
       };
 
-      function draw() {
-        if (!running) return;
-        angle += speed;
-        ctx.clearRect(0, 0, 245, 245);
-
-        radii.forEach((r, i) => {
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.strokeStyle = i < ringIdx ? '#10B981' : 'rgba(255,255,255,0.14)';
-          ctx.lineWidth = 14;
-          ctx.stroke();
-
-          if (i === ringIdx) {
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, targets[i].start, targets[i].start + targets[i].size);
-            ctx.strokeStyle = '#FF5C93';
-            ctx.lineWidth = 14;
-            ctx.stroke();
-
-            const px = cx + Math.cos(angle) * r;
-            const py = cy + Math.sin(angle) * r;
-            ctx.beginPath();
-            ctx.arc(px, py, 9, 0, Math.PI * 2);
-            ctx.fillStyle = '#FBBF24';
-            ctx.fill();
-            ctx.strokeStyle = '#fff';
-            ctx.lineWidth = 2;
-            ctx.stroke();
+      document.getElementById('safe-stop-btn').addEventListener('click', () => {
+        const norm = (angle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const end = targetStart + targetArc;
+        const hit = (norm >= targetStart && norm <= end) ||
+                    (end > Math.PI * 2 && norm <= (end - Math.PI * 2));
+        if (hit) {
+          ringsDone++;
+          AudioManager.good();
+          vibrate(25);
+          document.getElementById('m5-rings').textContent = ringsDone;
+          if (ringsDone >= 3) {
+            finishDial();
+          } else {
+            speed += 0.011;
+            targetStart = Math.random() * Math.PI * 1.4;
           }
-        });
+        } else {
+          AudioManager.bad();
+          vibrate(60);
+          showToast('Casi... ¡intentá frenar justo en el rosa!');
+        }
+      });
 
-        ctx.fillStyle = '#F5EFE6';
-        ctx.font = 'bold 18px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(ringIdx < 3 ? `0${ringIdx + 1}` : 'OK', cx, cy + 6);
-        raf = requestAnimationFrame(draw);
-      }
-      raf = requestAnimationFrame(draw);
+      activeCleanup = () => { if (rafId) cancelAnimationFrame(rafId); };
+      currentGameAutoComplete = finishDial;
     }
 
     function renderM5Cryptex() {
-      openModal('🔑 Paso 2: Cryptex del Regalo', `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(16,185,129,0.14); border:1px solid var(--green); padding:10px 14px; border-radius:14px; margin-bottom:12px;">
-          <span style="font-size:0.84rem; color:var(--beige);">✅ Código Digital (A):</span>
-          <span class="chip chip-green">SOL-22</span>
+      const letters = ['A', 'A', 'A'];
+      openModal('🎁 Misión Final • Paso 2: Código del Regalo', `
+        <div style="display:flex; flex-direction:column; gap:10px; text-align:center;">
+          <div class="chip chip-green" style="align-self:center;">✅ Código Digital (A): TAI-22</div>
+          <p style="font-size:0.83rem; color:var(--sand);">
+            Ahora girá las 3 ruedas (o escribí directo) con las <strong>3 letras que vinieron en tu regalo</strong>:
+          </p>
+
+          <div class="cryptex-row">
+            ${[0, 1, 2].map(i => `
+              <div class="cryptex-wheel">
+                <button class="wheel-arrow" data-w="${i}" data-dir="1">▲</button>
+                <input class="wheel-letter" id="wheel-input-${i}" maxlength="1" value="A" aria-label="Letra ${i + 1}" />
+                <button class="wheel-arrow" data-w="${i}" data-dir="-1">▼</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <button id="cryptex-submit-btn" class="btn btn-primary" style="width:100%;">
+            🔓 Abrir TAI Wrapped Final
+          </button>
+          <p id="cryptex-err" class="hidden" style="color:#FCA5A5; font-size:0.8rem; font-weight:700;">
+            Ese código no coincide. Revisá bien las 3 letras del regalo.
+          </p>
         </div>
-        <p style="font-size:0.85rem; color:var(--sand); text-align:center;">
-          Ingresá el código físico de <strong>3 letras</strong> impreso en el regalo girando las ruedas o escribiéndolo abajo.
-        </p>
-        <div class="cryptex-row" id="cryptex-row">
-          ${[0, 1, 2].map(i => `
-            <div class="cryptex-wheel">
-              <button class="wheel-arrow" onclick="stepWheel(${i}, 1)">▲</button>
-              <input class="wheel-letter" id="cw-${i}" maxlength="1" value="A" oninput="syncFromWheels()" />
-              <button class="wheel-arrow" onclick="stepWheel(${i}, -1)">▼</button>
-            </div>
-          `).join('')}
-        </div>
-        <input id="cryptex-quick" type="text" maxlength="3" placeholder="O escribí las 3 letras acá..."
-          oninput="syncFromQuick()"
-          style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.2); background:#0F0F14; color:var(--beige); text-align:center; font-size:1rem; letter-spacing:0.25em; text-transform:uppercase; margin-bottom:12px; outline:none;" />
-        <button class="btn btn-primary" style="width:100%;" onclick="validateCryptex()">Desbloquear Wrapped Final 🎁</button>
       `);
 
-      window.stepWheel = (idx, dir) => {
-        const inp = document.getElementById(`cw-${idx}`);
-        let code = (inp.value || 'A').toUpperCase().charCodeAt(0) - 65;
-        code = (code + dir + 26) % 26;
-        inp.value = String.fromCharCode(65 + code);
-        AudioManager.tick();
-        syncFromWheels();
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const setLetter = (i, ch) => {
+        const up = String(ch || 'A').toUpperCase().replace(/[^A-Z]/g, '');
+        letters[i] = up ? up[0] : 'A';
+        const inp = document.getElementById(`wheel-input-${i}`);
+        if (inp) inp.value = letters[i];
       };
 
-      window.syncFromWheels = () => {
-        const val = [0, 1, 2].map(i => (document.getElementById(`cw-${i}`).value || '').toUpperCase().replace(/[^A-Z]/g, '')).join('');
-        const q = document.getElementById('cryptex-quick');
-        if (q) q.value = val;
-      };
+      document.querySelectorAll('.wheel-arrow').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.w, 10);
+          const dir = parseInt(btn.dataset.dir, 10);
+          const curIdx = alphabet.indexOf(letters[i]);
+          const nextIdx = (curIdx + dir + alphabet.length) % alphabet.length;
+          setLetter(i, alphabet[nextIdx]);
+          AudioManager.tap();
+          vibrate(15);
+        });
+      });
 
-      window.syncFromQuick = () => {
-        const q = document.getElementById('cryptex-quick');
-        const clean = q.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
-        q.value = clean;
-        for (let i = 0; i < 3; i++) {
-          const w = document.getElementById(`cw-${i}`);
-          if (w && clean[i]) w.value = clean[i];
-        }
-      };
+      [0, 1, 2].forEach(i => {
+        const inp = document.getElementById(`wheel-input-${i}`);
+        inp.addEventListener('input', e => {
+          const val = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+          if (val) {
+            setLetter(i, val[val.length - 1]);
+            if (i < 2) document.getElementById(`wheel-input-${i + 1}`).focus();
+          }
+        });
+      });
 
-      window.validateCryptex = () => {
-        const codigoFisico = [0, 1, 2].map(i => (document.getElementById(`cw-${i}`).value || '')).join('').toUpperCase().trim();
-        if (djb2Hash(codigoFisico) === EXPECTED_GIFT_HASH) {
-          state.finalUnlocked = true;
-          completeMission('m5');
-          closeModal();
-          FinalWrapped.open();
-        } else {
-          AudioManager.bad();
-          vibrate([60, 40, 60]);
-          const row = document.getElementById('cryptex-row');
-          row.classList.remove('screen-shake');
-          void row.offsetWidth;
-          row.classList.add('screen-shake');
-          showToast('Esa combinación no coincide, revisá el código del regalo');
-        }
-      };
-
-      currentGameAutoComplete = () => {
+      const unlockFinal = () => {
         state.finalUnlocked = true;
+        saveState();
         completeMission('m5');
         closeModal();
+        AudioManager.fanfare();
+        launchConfetti(90);
+        notifyWebhook('Caja Fuerte Abierta', 'Agos ingresó el código del regalo y destrabó el Wrapped Final.');
         FinalWrapped.open();
       };
+
+      document.getElementById('cryptex-submit-btn').addEventListener('click', () => {
+        const code = [0, 1, 2].map(i => (document.getElementById(`wheel-input-${i}`).value || '').toUpperCase().trim()).join('');
+        if (djb2Hash(code) === EXPECTED_GIFT_HASH) {
+          unlockFinal();
+        } else {
+          AudioManager.bad();
+          vibrate([50, 40, 50]);
+          const err = document.getElementById('cryptex-err');
+          if (err) err.classList.remove('hidden');
+        }
+      });
+
+      currentGameAutoComplete = unlockFinal;
     }
 
     /* =========================================================
-       8. VISTA 3: CONTROLADOR LIMPIO FinalWrapped
+       VISTA 3: TAI WRAPPED FINAL (CONTROLADOR LIBRE DE BUGS)
        ========================================================= */
     const FinalWrapped = (() => {
       let idx = 0;
@@ -3726,58 +4131,39 @@
         timers = [];
       }
 
-      function renderBetChips() {
-        const chipsBox = document.getElementById('bet-quick-chips');
-        if (!chipsBox) return;
-        const tops = state.suspects.filter(s => s.status === 'top');
-        const list = tops.length ? tops : state.suspects.filter(s => s.status !== 'discarded').slice(0, 6);
-        chipsBox.innerHTML = list.map(s =>
-          `<button type="button" class="bet-chip" onclick="document.getElementById('bet-input').value='${escapeHtml(s.name)}'">${s.status === 'top' ? '🎯 ' : ''}${escapeHtml(s.name)}</button>`
-        ).join('');
+      function schedule(fn, ms) {
+        const t = setTimeout(fn, ms);
+        timers.push(t);
+        return t;
       }
 
       function open() {
-        clearTimers();
-        idx = 0;
+        closeModal();
+        closeSuspectsView();
         document.getElementById('view-audio-gate').classList.add('hidden');
-        document.getElementById('view-hub').classList.add('hidden');
-        document.getElementById('view-suspects').classList.add('hidden');
         document.getElementById('view-wrapped-initial').classList.add('hidden');
+        document.getElementById('view-hub').classList.add('hidden');
         document.getElementById('view-wrapped-final').classList.remove('hidden');
 
-        if (state.finalGuess) {
-          showTicket(state.finalGuess, state.finalGuessTime);
-        } else {
-          document.getElementById('bet-form').classList.remove('hidden');
-          document.getElementById('bet-ticket-wrap').classList.add('hidden');
-          renderBetChips();
-        }
-
-        AudioManager.playScene('final');
-        render();
-        launchConfetti(85);
-      }
-
-      function render() {
-        clearTimers();
-        const slides = document.querySelectorAll('[data-final-slide]');
-        const total = slides.length;
-        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
-
+        idx = 0;
         const prog = document.getElementById('final-progress');
         prog.innerHTML = '';
-        for (let i = 0; i < total; i++) {
+        for (let i = 0; i < 5; i++) {
           const seg = document.createElement('div');
-          seg.className = 'progress-seg' + (i < idx ? ' done' : (i === idx ? ' active' : ''));
+          seg.className = 'progress-seg';
           seg.innerHTML = '<div class="progress-fill"></div>';
           prog.appendChild(seg);
         }
 
-        document.getElementById('final-slide-counter').textContent = `${idx + 1} / ${total}`;
-        document.getElementById('final-prev-btn').style.opacity = idx === 0 ? '0.35' : '1';
-        document.getElementById('final-next-btn').textContent = idx === total - 1 ? 'Volver al Hub' : 'Siguiente →';
+        render();
+        if (soundEnabled) AudioManager.playScene('final');
+        launchConfetti(60);
+      }
 
-        if (idx === 2) runSpotlight();
+      function close() {
+        clearTimers();
+        document.getElementById('view-wrapped-final').classList.add('hidden');
+        goToHub();
       }
 
       function runSpotlight() {
@@ -3787,144 +4173,214 @@
         const trueBox = document.getElementById('spotlight-true-box');
         if (!beam || !falseWrap || !trueBox) return;
 
+        // Reset limpio
         beam.style.opacity = '0';
         falseWrap.style.opacity = '0';
         falseWrap.classList.remove('struck');
         trueBox.classList.add('hidden');
 
-        timers.push(setTimeout(() => { beam.style.opacity = '0.28'; falseWrap.style.opacity = '0.35'; vibrate([40, 80, 40]); }, 220));
-        timers.push(setTimeout(() => { beam.style.opacity = '0.54'; falseWrap.style.opacity = '0.75'; vibrate([45, 80, 45]); }, 950));
-        timers.push(setTimeout(() => { beam.style.opacity = '0.74'; falseWrap.style.opacity = '1'; }, 1650));
+        // 1. Iluminación suave inicial + aparece lo falso sin tachar
+        schedule(() => {
+          beam.style.opacity = '0.42';
+          falseWrap.style.opacity = '0.92';
+          vibrate([30, 120, 30]);
+        }, 280);
 
-        timers.push(setTimeout(() => { beam.style.opacity = '0.16'; AudioManager.tick(); }, 2000));
-        timers.push(setTimeout(() => { beam.style.opacity = '0.82'; }, 2220));
-        timers.push(setTimeout(() => { beam.style.opacity = '0.2'; AudioManager.tick(); }, 2450));
+        // 2. Parpadeo eléctrico #1
+        schedule(() => { beam.style.opacity = '0.12'; AudioManager.tick(); }, 1150);
+        schedule(() => { beam.style.opacity = '0.68'; }, 1320);
 
-        timers.push(setTimeout(() => {
+        // 3. Parpadeo eléctrico #2
+        schedule(() => { beam.style.opacity = '0.18'; AudioManager.tick(); }, 1680);
+
+        // 4. Reflector al 100% -> tacha lo falso y revela la verdad
+        schedule(() => {
           beam.style.opacity = '1';
           falseWrap.classList.add('struck');
+          vibrate([45, 50, 90]);
+        }, 1900);
+
+        schedule(() => {
           trueBox.classList.remove('hidden');
           AudioManager.fanfare();
-          vibrate([80, 40, 120]);
-          launchConfetti(70);
-        }, 2800));
+          launchConfetti(75);
+        }, 2350);
+      }
+
+      function renderBetSection() {
+        const form = document.getElementById('bet-form');
+        const ticketWrap = document.getElementById('bet-ticket-wrap');
+        const chipsEl = document.getElementById('bet-quick-chips');
+
+        if (state.finalGuess) {
+          form.classList.add('hidden');
+          ticketWrap.classList.remove('hidden');
+          document.getElementById('ticket-name').textContent = state.finalGuess;
+          document.getElementById('ticket-time').textContent = state.finalGuessTime || 'Registrado • TAI 2026';
+        } else {
+          form.classList.remove('hidden');
+          ticketWrap.classList.add('hidden');
+          const topList = state.suspects.filter(s => s.status === 'top');
+          const pool = topList.length > 0
+            ? topList
+            : state.suspects.filter(s => s.status !== 'discarded').slice(0, 6);
+
+          chipsEl.innerHTML = pool.map(s => `
+            <button type="button" class="bet-chip" onclick="document.getElementById('bet-input').value='${escapeHtml(s.name)}'; AudioManager.tap();">
+              ${s.status === 'top' ? '🎯 ' : ''}${escapeHtml(s.name)}
+            </button>
+          `).join('');
+        }
+      }
+
+      function render() {
+        clearTimers();
+        const slides = document.querySelectorAll('[data-final-slide]');
+        const segs = document.querySelectorAll('#final-progress .progress-seg');
+
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        segs.forEach((seg, i) => {
+          seg.classList.toggle('done', i < idx);
+          seg.classList.toggle('active', i === idx);
+        });
+
+        document.getElementById('final-slide-counter').textContent = `${idx + 1} / 5`;
+        document.getElementById('final-prev-btn').style.visibility = idx === 0 ? 'hidden' : 'visible';
+        document.getElementById('final-next-btn').textContent = idx === 4 ? 'Volver al Menú' : 'Siguiente →';
+
+        if (idx === 2) runSpotlight();
+        if (idx === 4) renderBetSection();
       }
 
       function prev() {
-        if (idx > 0) { AudioManager.tap(); idx--; render(); }
+        if (idx > 0) {
+          AudioManager.tap();
+          idx--;
+          render();
+        }
       }
 
       function next() {
-        const total = document.querySelectorAll('[data-final-slide]').length;
         AudioManager.tap();
-        if (idx < total - 1) { idx++; render(); }
-        else close();
+        if (idx < 4) {
+          idx++;
+          render();
+        } else {
+          close();
+        }
       }
 
       function submitBet() {
-        const val = document.getElementById('bet-input').value.trim();
-        if (!val) { showToast('Escribí o elegí un nombre antes de registrar'); return; }
-        const ts = new Date().toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const input = document.getElementById('bet-input');
+        const val = (input ? input.value : '').trim();
+        if (!val) {
+          showToast('Escribí o elegí un nombre antes de registrar 😉');
+          return;
+        }
+        const now = getArgentinaDateObj();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
         state.finalGuess = val;
-        state.finalGuessTime = ts;
+        state.finalGuessTime = `Registrado el 22/12 a las ${hh}:${mm} hs`;
         saveState();
-        notifyWebhook('Apuesta Final', `Agos registró como sospechoso a: **${val}**`);
-        showTicket(val, ts);
         AudioManager.fanfare();
-        launchConfetti(95);
-      }
-
-      function showTicket(name, ts) {
-        document.getElementById('bet-form').classList.add('hidden');
-        document.getElementById('bet-ticket-wrap').classList.remove('hidden');
-        document.getElementById('ticket-name').textContent = name;
-        document.getElementById('ticket-time').textContent = `Registrado: ${ts || '22/12/2026'}`;
+        launchConfetti(100);
+        notifyWebhook('🎯 Apuesta Final Registrada', `Agos apostó que su TAI es: **${val}**`);
+        renderBetSection();
       }
 
       function downloadTicketPNG() {
-        const c = document.createElement('canvas');
-        c.width = 1080;
-        c.height = 1920;
-        const ctx = c.getContext('2d');
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1080;
+          canvas.height = 1920;
+          const ctx = canvas.getContext('2d');
 
-        const bg = ctx.createLinearGradient(0, 0, 0, 1920);
-        bg.addColorStop(0, '#090A12');
-        bg.addColorStop(0.52, '#241428');
-        bg.addColorStop(1, '#36271C');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, 1080, 1920);
+          // Fondo degradado
+          const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+          bg.addColorStop(0, '#0F0F14');
+          bg.addColorStop(0.5, '#291527');
+          bg.addColorStop(1, '#1A151B');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, 1080, 1920);
 
-        ctx.fillStyle = 'rgba(255, 92, 147, 0.22)';
-        ctx.beginPath();
-        ctx.moveTo(0, 1680);
-        ctx.bezierCurveTo(340, 1560, 720, 1790, 1080, 1650);
-        ctx.lineTo(1080, 1920);
-        ctx.lineTo(0, 1920);
-        ctx.fill();
+          // Brillo rosa
+          const glow = ctx.createRadialGradient(540, 420, 40, 540, 420, 520);
+          glow.addColorStop(0, 'rgba(255, 92, 147, 0.35)');
+          glow.addColorStop(1, 'transparent');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, 1080, 1920);
 
-        ctx.fillStyle = '#F5EFE6';
-        ctx.beginPath();
-        ctx.roundRect(96, 360, 888, 1110, 54);
-        ctx.fill();
+          // Encabezado
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#F472B6';
+          ctx.font = 'bold 42px sans-serif';
+          ctx.fillText('TAI WRAPPED 2026 • AGOS', 540, 230);
 
-        ctx.fillStyle = '#FF5C93';
-        ctx.font = '800 44px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('TAI WRAPPED 2026 • AGOS', 540, 230);
+          ctx.fillStyle = '#F5EFE6';
+          ctx.font = '900 76px sans-serif';
+          ctx.fillText('TICKET DE DETECTIVE', 540, 340);
 
-        ctx.fillStyle = '#52525B';
-        ctx.font = '700 34px Inter, sans-serif';
-        ctx.fillText('SOSPECHOSO REGISTRADO', 540, 510);
+          // Tarjeta central beige/holográfica
+          const cardGrad = ctx.createLinearGradient(110, 460, 970, 1420);
+          cardGrad.addColorStop(0, '#F5EFE6');
+          cardGrad.addColorStop(0.5, '#F9A8D4');
+          cardGrad.addColorStop(1, '#FDE68A');
+          ctx.fillStyle = cardGrad;
+          ctx.beginPath();
+          ctx.roundRect(110, 460, 860, 960, 48);
+          ctx.fill();
 
-        ctx.fillStyle = '#0F0F14';
-        ctx.font = '900 84px Inter, sans-serif';
-        ctx.fillText(state.finalGuess || 'Sin registrar', 540, 660);
+          ctx.fillStyle = '#141418';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText('SOSPECHOSO PRINCIPAL REGISTRADO:', 540, 620);
 
-        ctx.strokeStyle = 'rgba(15,15,20,0.18)';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(190, 770);
-        ctx.lineTo(890, 770);
-        ctx.stroke();
+          ctx.font = '900 92px sans-serif';
+          ctx.fillText((state.finalGuess || 'MISTERIO').slice(0, 18), 540, 770);
 
-        ctx.fillStyle = '#3F3F46';
-        ctx.font = '600 40px Inter, sans-serif';
-        ctx.fillText('Fecha: 22/12/2026', 540, 885);
-        ctx.fillText('Misiones completadas: ' + state.completedMissions.length + ' / 5', 540, 965);
-        ctx.fillText('Rango: Detective Nivel Playa', 540, 1045);
+          ctx.font = '600 32px sans-serif';
+          ctx.fillStyle = '#3F3F46';
+          ctx.fillText(state.finalGuessTime || 'TAI 2026', 540, 860);
 
-        ctx.strokeStyle = '#FF5C93';
-        ctx.lineWidth = 9;
-        ctx.beginPath();
-        ctx.roundRect(280, 1150, 520, 140, 28);
-        ctx.stroke();
-        ctx.fillStyle = '#FF5C93';
-        ctx.font = '900 50px Inter, sans-serif';
-        ctx.fillText('SELLO TAI 2026', 540, 1238);
+          ctx.strokeStyle = 'rgba(20,20,24,0.22)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(190, 950);
+          ctx.lineTo(890, 950);
+          ctx.stroke();
 
-        const link = document.createElement('a');
-        link.download = 'ticket-detective-tai-2026.png';
-        link.href = c.toDataURL('image/png');
-        link.click();
-        showToast('📸 Ticket descargado (.png)');
+          ctx.fillStyle = '#141418';
+          ctx.font = 'bold 38px sans-serif';
+          ctx.fillText(`Misiones completadas: ${state.completedMissions.length} / 5`, 540, 1080);
+          ctx.fillText('Rango: Detective Nivel Playa 🏖️', 540, 1170);
+
+          ctx.font = 'italic 32px sans-serif';
+          ctx.fillText('Levantá la vista y fijate quién se ríe nervioso...', 540, 1320);
+
+          ctx.fillStyle = '#E6D5C3';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText('✨ Amigo Invisible • Diciembre 2026 ✨', 540, 1660);
+
+          const link = document.createElement('a');
+          link.download = 'ticket-tai-agos-2026.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('📸 Ticket descargado');
+        } catch (e) {
+          showToast('No se pudo generar la imagen en este navegador.');
+        }
       }
 
-      function close() {
-        clearTimers();
-        document.getElementById('view-wrapped-final').classList.add('hidden');
-        goToHub();
-      }
-
-      return { open, prev, next, runSpotlight, submitBet, downloadTicketPNG, close, clearTimers };
+      return { open, close, prev, next, runSpotlight, submitBet, downloadTicketPNG };
     })();
 
     /* =========================================================
-       9. PANEL QA SECRETO
+       PANEL QA SECRETO (5 TAPS EN EL LOGO O ?admin=1)
        ========================================================= */
     function handleSecretLogoTap() {
       logoTaps++;
       clearTimeout(logoTimer);
-      logoTimer = setTimeout(() => { logoTaps = 0; }, 1400);
+      logoTimer = setTimeout(() => { logoTaps = 0; }, 2200);
       if (logoTaps >= 5) {
         logoTaps = 0;
         toggleAdminBar(true);
@@ -3933,27 +4389,30 @@
     }
 
     function toggleAdminBar(show) {
-      document.getElementById('admin-bar').classList.toggle('hidden', !show);
+      const bar = document.getElementById('admin-bar');
+      if (bar) bar.classList.toggle('hidden', !show);
     }
 
     function setSimDate(iso) {
       simulatedDateISO = iso;
-      document.querySelectorAll('#admin-bar [data-simdate]').forEach(b => {
-        b.classList.toggle('active', (b.getAttribute('data-simdate') || null) === iso);
+      document.querySelectorAll('[data-simdate]').forEach(btn => {
+        const val = btn.getAttribute('data-simdate') || null;
+        btn.classList.toggle('active', val === simulatedDateISO);
       });
+      updateSkyTheme();
       renderHub();
-      showToast(iso ? `📅 Simulado: ${iso.slice(5, 10)}` : '📅 Fecha real');
+      updateCountdowns();
+      if (!document.getElementById('view-hub').classList.contains('hidden')) {
+        showDailyNotification(true);
+      }
+      showToast(iso ? `📅 Fecha simulada: ${iso.slice(0, 10)}` : '📅 Fecha real restaurada');
     }
 
     function adminAutoCompleteCurrentGame() {
-      if (typeof currentGameAutoComplete === 'function') currentGameAutoComplete();
-      else {
-        state.completedMissions = ['m1', 'm2', 'm3', 'm4', 'm5'];
-        state.m5DialDone = true;
-        state.finalUnlocked = true;
-        saveState();
-        renderHub();
-        showToast('⚡ Todas las misiones completadas');
+      if (typeof currentGameAutoComplete === 'function') {
+        currentGameAutoComplete();
+      } else {
+        showToast('Abrí un minijuego primero para auto-completarlo.');
       }
     }
 
@@ -3964,26 +4423,29 @@
     }
 
     function adminResetAll() {
-      localStorage.removeItem(STORAGE_KEY);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       state = { ...DEFAULT_STATE, suspects: buildDefaultSuspects() };
       simulatedDateISO = null;
-      AudioManager.stopAllMusic();
-      FinalWrapped.clearTimers();
-      soundEnabled = false;
-      closeModal();
+      saveState();
       openPreAudioGate();
-      updateSkyTheme();
-      showToast('🗑️ Progreso reseteado');
+      showToast('🗑️ Todo reseteado desde cero');
     }
 
     /* =========================================================
-       BOOT
+       INICIALIZACIÓN AL CARGAR LA VENTANA
        ========================================================= */
-    window.addEventListener('DOMContentLoaded', () => {
-      initStarsAndSnacks();
+    window.onload = function () {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') {
+        toggleAdminBar(true);
+      }
       updateSkyTheme();
-      if (new URLSearchParams(window.location.search).get('admin') === '1') toggleAdminBar(true);
-    });
+      initStarsAndSnacks();
+      syncSoundUI();
+      updateHubSuspectsBadge();
+      updateCountdowns();
+      countdownTimer = setInterval(updateCountdowns, 1000);
+    };
   </script>
 </body>
 </html>
