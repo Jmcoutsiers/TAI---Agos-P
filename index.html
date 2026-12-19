@@ -561,6 +561,7 @@
       font-weight: 900;
       background: linear-gradient(135deg, var(--pink-pastel), var(--beige));
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
       min-width: 66px;
     }
@@ -900,6 +901,7 @@
       font-weight: 900;
       background: linear-gradient(90deg, var(--beige), var(--pink-pastel), var(--gold));
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 12px;
     }
@@ -3259,11 +3261,19 @@
       renderSuspects();
     }
 
-    function toggleSuspectStatus(name, targetStatus) {
+  function toggleSuspectStatus(name, targetStatus) {
       const s = state.suspects.find(x => x.name === name);
       if (!s) return;
       s.status = (s.status === targetStatus) ? 'active' : targetStatus;
       saveState();
+
+      const etiquetas = {
+        top: '🎯 En la mira',
+        discarded: '❌ Descartado',
+        active: '📌 Volvió a estar en carrera'
+      };
+      notifyWebhook('Muro de Sospechosos 🕵️‍♀️', `**${s.name}** → ${etiquetas[s.status]}`);
+
       AudioManager.tap();
       vibrate(18);
       renderSuspects();
@@ -3276,12 +3286,15 @@
       renderSuspects();
     }
 
-    function saveSuspectNote(name) {
+function saveSuspectNote(name) {
       const input = document.getElementById('suspect-note-input');
       const s = state.suspects.find(x => x.name === name);
       if (s && input) {
         s.note = input.value.trim().slice(0, 60);
         saveState();
+        if (s.note) {
+          notifyWebhook('Nota en el Muro 📝', `**${s.name}**: "${s.note}"`);
+        }
         AudioManager.good();
       }
       editingNoteName = null;
