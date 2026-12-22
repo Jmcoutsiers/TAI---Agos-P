@@ -1,2373 +1,2215 @@
-<!DOCTYPE html>
-<html lang="es-AR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TAI • Agos 2026</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-
-  <style>
-    /* =========================================================
-       DESIGN TOKENS — PALETA DE AGOS (NEGRO, ROSA, BEIGE)
-       ========================================================= */
-    :root {
-      --bg-black: #0F0F14;
-      --bg-card: #17171E;
-      --bg-elevated: #21212B;
-      --pink: #FF5C93;
-      --pink-pastel: #F472B6;
-      --pink-glow: rgba(255, 92, 147, 0.38);
-      --beige: #F5EFE6;
-      --sand: #E6D5C3;
-      --gold: #FBBF24;
-      --aqua: #2DD4BF;
-      --red: #EF4444;
-      --green: #10B981;
-      --text-main: #F5EFE6;
-      --text-muted: #A1A1AA;
-      --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      width: 100%;
-      min-height: 100dvh;
-      background-color: var(--bg-black);
-      color: var(--text-main);
-      font-family: var(--font-body);
-      overflow-x: hidden;
-      line-height: 1.45;
-    }
-
-    h1, h2, h3, h4, .font-display {
-      font-family: var(--font-display);
-    }
-
-    button, input {
-      font-family: inherit;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* =========================================================
-       1. CIELO PLAYERO DINÁMICO (MAÑANA / TARDE / NOCHE) + OLAS
-       ========================================================= */
-    .beach-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      transition: background 0.8s ease;
-    }
-
-    body[data-sky="morning"] .beach-backdrop {
-      background:
-        radial-gradient(circle at 80% 14%, rgba(251, 191, 36, 0.30) 0%, transparent 46%),
-        radial-gradient(circle at 20% 22%, rgba(244, 114, 182, 0.28) 0%, transparent 48%),
-        linear-gradient(180deg, #1E1828 0%, #2F1F2E 48%, #3D292B 82%, #3D2E22 100%);
-    }
-
-    body[data-sky="afternoon"] .beach-backdrop {
-      background:
-        radial-gradient(circle at 78% 16%, rgba(255, 92, 147, 0.30) 0%, transparent 45%),
-        radial-gradient(circle at 18% 24%, rgba(245, 158, 11, 0.24) 0%, transparent 45%),
-        linear-gradient(180deg, #16121C 0%, #261623 52%, #36201F 84%, #38281D 100%);
-    }
-
-    body[data-sky="night"] .beach-backdrop {
-      background:
-        radial-gradient(circle at 82% 14%, rgba(245, 239, 230, 0.16) 0%, transparent 32%),
-        radial-gradient(circle at 16% 24%, rgba(255, 92, 147, 0.16) 0%, transparent 45%),
-        linear-gradient(180deg, #09090F 0%, #0F101A 55%, #171420 85%, #1E1918 100%);
-    }
-
-    .sky-stars {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.8s ease;
-    }
-    body[data-sky="night"] .sky-stars {
-      opacity: 1;
-    }
-    .star-dot {
-      position: absolute;
-      width: 2px;
-      height: 2px;
-      border-radius: 50%;
-      background: #F5EFE6;
-      opacity: 0.7;
-      animation: twinkle var(--tw, 3.5s) ease-in-out infinite alternate;
-    }
-    @keyframes twinkle {
-      0% { opacity: 0.2; transform: scale(0.8); }
-      100% { opacity: 0.95; transform: scale(1.3); }
-    }
-
-    .sky-moon {
-      position: absolute;
-      top: 26px;
-      right: 24px;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #FFFBEB, #E6D5C3);
-      box-shadow: 0 0 36px rgba(245, 239, 230, 0.35);
-      opacity: 0;
-      transition: opacity 0.8s ease;
-    }
-    body[data-sky="night"] .sky-moon {
-      opacity: 0.88;
-    }
-
-    .moon-reflection {
-      position: absolute;
-      bottom: 18px;
-      right: 20px;
-      width: 58px;
-      height: 40px;
-      background: radial-gradient(ellipse at center, rgba(245, 239, 230, 0.28) 0%, transparent 72%);
-      opacity: 0;
-      transition: opacity 0.8s ease;
-    }
-    body[data-sky="night"] .moon-reflection {
-      opacity: 1;
-    }
-
-    .beach-waves {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 92px;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-      opacity: 0.38;
-    }
-    .beach-waves svg {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 200%;
-      height: 100%;
-    }
-    .wave-1 { animation: waveSlide 16s linear infinite; }
-    .wave-2 { animation: waveSlide 11s linear infinite reverse; opacity: 0.7; }
-    @keyframes waveSlide {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    /* =========================================================
-       SNACKS SALADOS FLOTANTES (EASTER EGG)
-       ========================================================= */
-    .floating-snacks-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .float-snack {
-      position: absolute;
-      font-size: 1.68rem;
-      opacity: 0.42;
-      cursor: pointer;
-      pointer-events: auto;
-      user-select: none;
-      padding: 8px;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
-      transition: transform 0.16s ease, opacity 0.16s ease;
-      animation: snackDrift var(--dur, 14s) ease-in-out infinite alternate;
-    }
-    .float-snack:active,
-    .float-snack.tapped {
-      transform: scale(1.45) rotate(12deg);
-      opacity: 0.95;
-    }
-    @keyframes snackDrift {
-      0% { transform: translateY(0px) rotate(-6deg); }
-      50% { transform: translateY(-18px) rotate(8deg); }
-      100% { transform: translateY(12px) rotate(-8deg); }
-    }
-
-    .snack-burst-item {
-      position: fixed;
-      top: -30px;
-      font-size: 1.65rem;
-      z-index: 9500;
-      pointer-events: none;
-      animation: snackFall 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    }
-    @keyframes snackFall {
-      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(105dvh) rotate(360deg); opacity: 0.2; }
-    }
-
-    /* =========================================================
-       CONFETI, TOASTS & NOTIFICACIÓN FALSA DE SISTEMA
-       ========================================================= */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 9999;
-    }
-
-    #toast-container {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9600;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: min(92vw, 380px);
-      pointer-events: none;
-    }
-
-    .toast {
-      background: rgba(18, 18, 24, 0.96);
-      border: 1px solid var(--pink);
-      color: var(--beige);
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      text-align: center;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 18px var(--pink-glow);
-      animation: toastPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes toastPop {
-      from { opacity: 0; transform: translateY(14px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    #fake-sys-notif {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-140%);
-      z-index: 9700;
-      width: min(92vw, 390px);
-      background: rgba(20, 20, 28, 0.96);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(245, 239, 230, 0.18);
-      border-radius: 18px;
-      padding: 13px 15px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: auto;
-      cursor: pointer;
-    }
-    #fake-sys-notif.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* =========================================================
-       BOTONES, CHIPS & ECUALIZADOR EN VIVO
-       ========================================================= */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      border: none;
-      border-radius: 15px;
-      padding: 13px 16px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.14s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn:active { transform: scale(0.96); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--pink), #C81E68);
-      color: #fff;
-      box-shadow: 0 8px 22px var(--pink-glow);
-    }
-    .btn-beige {
-      background: linear-gradient(135deg, var(--beige), var(--sand));
-      color: #141418;
-      box-shadow: 0 6px 18px rgba(245, 239, 230, 0.16);
-    }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--beige);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-    }
-    .chip-pink { background: rgba(255, 92, 147, 0.18); color: var(--pink-pastel); border: 1px solid rgba(255, 92, 147, 0.42); }
-    .chip-beige { background: rgba(245, 239, 230, 0.13); color: var(--beige); border: 1px solid rgba(245, 239, 230, 0.26); }
-    .chip-green { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .chip-gold { background: rgba(251, 191, 36, 0.18); color: #FDE68A; border: 1px solid rgba(251, 191, 36, 0.42); }
-    .chip-aqua { background: rgba(45, 212, 191, 0.16); color: var(--aqua); border: 1px solid rgba(45, 212, 191, 0.38); }
-
-    .audio-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 38px;
-      padding: 0 11px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 92, 147, 0.42);
-      background: rgba(255, 92, 147, 0.14);
-      color: var(--beige);
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: box-shadow 0.25s ease, border-color 0.25s ease;
-    }
-    .audio-pill.playing {
-      border-color: var(--pink);
-      box-shadow: 0 0 16px rgba(255, 92, 147, 0.35);
-    }
-    .eq-bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2.5px;
-      height: 18px;
-      width: 24px;
-    }
-    .eq-bar {
-      width: 3px;
-      height: 3px;
-      border-radius: 2px;
-      background: linear-gradient(180deg, var(--gold), var(--pink));
-    }
-
-    .live-eq-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(15, 15, 22, 0.72);
-      border: 1px solid rgba(255, 92, 147, 0.34);
-    }
-    .live-eq-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 20px;
-      flex: 1;
-      justify-content: flex-end;
-    }
-    .live-eq-bar {
-      width: 4px;
-      height: 3px;
-      border-radius: 3px;
-      background: linear-gradient(180deg, var(--gold) 0%, var(--pink-pastel) 55%, var(--pink) 100%);
-      box-shadow: 0 0 6px rgba(255, 92, 147, 0.35);
-    }
-
-    @keyframes springPop {
-      0% { opacity: 0; transform: scale(0.92) translateY(18px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    /* =========================================================
-       2. PANTALLA PREVIA DE AUDIO / OFICINA
-       ========================================================= */
-    #view-audio-gate {
-      position: fixed;
-      inset: 0;
-      z-index: 300;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(12, 12, 18, 0.92);
-      backdrop-filter: blur(14px);
-    }
-
-    .gate-card {
-      width: 100%;
-      max-width: 420px;
-      background: rgba(23, 23, 30, 0.96);
-      border: 1px solid rgba(255, 92, 147, 0.36);
-      border-radius: 24px;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      animation: springPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .gate-option {
-      width: 100%;
-      text-align: left;
-      padding: 15px 16px;
-      border-radius: 16px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: transform 0.14s ease;
-    }
-    .gate-option:active { transform: scale(0.98); }
-
-    /* =========================================================
-       3 & 8. WRAPPED STORIES (100dvh, MOBILE-FIRST)
-       ========================================================= */
-    .stories-shell {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
-      z-index: 150;
-      display: flex;
-      flex-direction: column;
-      background: rgba(15, 15, 20, 0.96);
-      overflow: hidden;
-    }
-
-    .stories-header-wrap {
-      position: relative;
-      z-index: 25;
-      flex-shrink: 0;
-      width: 100%;
-      max-width: 500px;
-      margin: 0 auto;
-    }
-
-    .stories-progress {
-      display: flex;
-      gap: 6px;
-      padding: 12px 16px 6px;
-    }
-
-    .progress-seg {
-      flex: 1;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--pink), var(--gold));
-      border-radius: 999px;
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .progress-seg.done .progress-fill,
-    .progress-seg.active .progress-fill {
-      width: 100%;
-    }
-
-    .stories-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 16px 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--sand);
-    }
-
-    .stories-stage {
-      position: relative;
-      z-index: 15;
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      max-width: 500px;
-      margin: 0 auto;
-      padding: 10px 18px 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .story-slide {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      margin: auto 0;
-      width: 100%;
-    }
-
-    .story-slide.active {
-      display: flex;
-    }
-
-    .story-slide.active .k-in {
-      opacity: 0;
-      animation: kineticIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: var(--d, 0.05s);
-    }
-
-    @keyframes kineticIn {
-      0% { opacity: 0; transform: translateY(16px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .stories-nav {
-      position: relative;
-      z-index: 25;
-      flex-shrink: 0;
-      display: flex;
-      gap: 10px;
-      padding: 10px 16px 18px;
-      max-width: 500px;
-      width: 100%;
-      margin: 0 auto;
-      background: linear-gradient(180deg, transparent, rgba(15, 15, 20, 0.94) 30%);
-    }
-    .stories-nav .btn { flex: 1; padding: 13px 12px; font-size: 0.9rem; }
-
-    .stat-row {
-      background: rgba(23, 23, 30, 0.9);
-      border: 1px solid rgba(255, 92, 147, 0.28);
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .stat-num {
-      font-family: var(--font-display);
-      font-size: 1.75rem;
-      font-weight: 900;
-      background: linear-gradient(135deg, var(--pink-pastel), var(--beige));
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      min-width: 66px;
-    }
-
-    /* Flip Cards 3D */
-    .flip-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .flip-card {
-      perspective: 900px;
-      height: 114px;
-      cursor: pointer;
-    }
-    .flip-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-style: preserve-3d;
-    }
-    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
-    .flip-front, .flip-back {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      border-radius: 16px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .flip-front {
-      background: linear-gradient(145deg, #24242F, #17171E);
-      border: 1px solid rgba(255, 92, 147, 0.42);
-      color: var(--beige);
-    }
-    .flip-back {
-      transform: rotateY(180deg);
-      background: linear-gradient(145deg, #2E1826, #1A1A22);
-      border: 1px solid var(--pink);
-      color: #fff;
-    }
-    .flip-back.discarded {
-      background: linear-gradient(145deg, #22222A, #15151B);
-      border-color: rgba(245, 239, 230, 0.25);
-      color: #D4D4D8;
-      font-size: 0.7rem;
-    }
-
-    /* Quiz 3 Stamps */
-    .q3-card {
-      background: rgba(23, 23, 30, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 11px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.83rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .q3-card.revealed-true {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: var(--green);
-      animation: stampPop 0.32s ease;
-    }
-    .q3-card.revealed-false {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.5);
-      animation: stampPop 0.32s ease;
-    }
-    @keyframes stampPop {
-      0% { transform: scale(1.04); }
-      50% { transform: scale(0.96); }
-      100% { transform: scale(1); }
-    }
-
-    /* =========================================================
-       4. HUB PRINCIPAL
-       ========================================================= */
-    #view-hub {
-      position: relative;
-      z-index: 2;
-      min-height: 100dvh;
-      padding-bottom: 44px;
-    }
-
-    .hub-container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 14px 14px 40px;
-    }
-
-    .hub-header {
-      background: rgba(23, 23, 30, 0.88);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(245, 239, 230, 0.12);
-      border-radius: 22px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
-    }
-
-    .hub-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--pink), var(--gold));
-      display: grid;
-      place-items: center;
-      font-size: 1.22rem;
-      box-shadow: 0 6px 16px var(--pink-glow);
-    }
-
-    .quick-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .quick-btn {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 8px;
-      border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--beige);
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.2s ease;
-    }
-    .quick-btn:active { transform: scale(0.96); }
-    .quick-btn.highlight {
-      background: linear-gradient(135deg, rgba(255, 92, 147, 0.22), rgba(139, 92, 246, 0.18));
-      border-color: rgba(255, 92, 147, 0.5);
-    }
-    .quick-badge {
-      background: var(--pink);
-      color: #fff;
-      font-size: 0.68rem;
-      font-weight: 900;
-      padding: 1px 6px;
-      border-radius: 999px;
-      min-width: 20px;
-      text-align: center;
-    }
-
-    .mode-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(245, 239, 230, 0.1);
-      padding: 8px 11px;
-      border-radius: 12px;
-      font-size: 0.75rem;
-      color: var(--sand);
-    }
-    .mode-pill-btn {
-      background: rgba(255, 92, 147, 0.2);
-      color: var(--pink-pastel);
-      border: 1px solid rgba(255, 92, 147, 0.45);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .regalo-banner {
-      background: linear-gradient(135deg, rgba(255, 92, 147, 0.24), rgba(251, 191, 36, 0.18));
-      border: 1px solid var(--pink);
-      border-radius: 18px;
-      padding: 13px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .missions-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .mission-card {
-      position: relative;
-      background: rgba(23, 23, 30, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(245, 239, 230, 0.12);
-      border-radius: 20px;
-      padding: 16px;
-      overflow: hidden;
-    }
-    .mission-card.unlocked {
-      border-color: rgba(255, 92, 147, 0.58);
-      box-shadow: 0 10px 26px rgba(255, 92, 147, 0.14);
-    }
-    .mission-card.completed { border-color: rgba(16, 185, 129, 0.55); }
-    .mission-card.locked { min-height: 112px; }
-    .mission-card.locked .mission-inner-content {
-      filter: blur(6px) grayscale(0.65);
-      opacity: 0.30;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .chain-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-    .chain-strand {
-      position: absolute;
-      width: 145%;
-      height: 16px;
-      background: repeating-linear-gradient(
-        90deg,
-        #3F3F46 0px,
-        #A1A1AA 7px,
-        #18181B 11px,
-        #71717A 18px,
-        #27272A 24px
-      );
-      border-top: 2px solid #D4D4D8;
-      border-bottom: 2px solid #18181B;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
-      opacity: 0.92;
-    }
-    .chain-strand.c1 { transform: rotate(11deg); }
-    .chain-strand.c2 { transform: rotate(-11deg); }
-
-    .blocked-stamp {
-      position: relative;
-      z-index: 6;
-      background: #141418;
-      color: var(--beige);
-      border: 2px solid var(--pink);
-      padding: 6px 16px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      transform: rotate(-3deg);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 14px var(--pink-glow);
-    }
-
-    .blocked-countdown-tag {
-      position: relative;
-      z-index: 6;
-      margin-top: 7px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--sand);
-      background: rgba(15, 15, 20, 0.92);
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 239, 230, 0.24);
-    }
-
-    .mission-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .mission-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--beige);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .clue-box {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 14px;
-      padding: 11px 13px;
-      font-size: 0.85rem;
-      color: var(--beige);
-      margin-top: 10px;
-    }
-
-    .hub-footer-countdown {
-      margin-top: 24px;
-      text-align: center;
-      padding: 20px 14px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgba(23, 23, 30, 0.92), rgba(15, 15, 20, 0.96));
-      border: 1px solid rgba(255, 92, 147, 0.34);
+function getArgentinaDayKey() {
+      const d = getArgentinaDateObj();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-
-    .footer-tagline {
-      font-family: var(--font-display);
-      font-size: 1.18rem;
-      font-weight: 900;
-      background: linear-gradient(90deg, var(--beige), var(--pink-pastel), var(--gold));
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
-    }
-
-    .digital-countdown {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      max-width: 340px;
-      margin: 0 auto;
-    }
-    .cd-unit {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(245, 239, 230, 0.14);
-      border-radius: 13px;
-      padding: 9px 4px;
-    }
-    .cd-val {
-      font-size: 1.38rem;
-      font-weight: 800;
-      color: var(--beige);
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-    }
-    .cd-lbl {
-      font-size: 0.64rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-top: 3px;
-    }
-
-    /* =========================================================
-       6. MURO DE SOSPECHOSOS — FULL-SCREEN NOIR MISTERIO
-       ========================================================= */
-    #view-suspects {
-      position: fixed;
-      inset: 0;
-      z-index: 420;
-      overflow-y: auto;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 80% 85%, rgba(255, 92, 147, 0.14) 0%, transparent 45%),
-        linear-gradient(180deg, #090A12 0%, #110F1D 52%, #181126 100%);
-    }
-
-    .noir-grid-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(245, 239, 230, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(245, 239, 230, 0.035) 1px, transparent 1px);
-      background-size: 28px 28px;
-      z-index: 0;
-    }
-
-    .noir-spotlight {
-      position: fixed;
-      top: -20%;
-      left: -20%;
-      width: 65vw;
-      height: 65vw;
-      max-width: 420px;
-      max-height: 420px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 92, 147, 0.14) 0%, rgba(139, 92, 246, 0.06) 45%, transparent 72%);
-      filter: blur(18px);
-      pointer-events: none;
-      z-index: 0;
-      animation: noirSweep 14s ease-in-out infinite alternate;
-    }
-    @keyframes noirSweep {
-      0% { transform: translate(0, 0); }
-      50% { transform: translate(45vw, 32vh); }
-      100% { transform: translate(12vw, 62vh); }
-    }
-
-    .noir-threads-svg {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.22;
-    }
-
-    .suspects-shell {
-      position: relative;
-      z-index: 2;
-      max-width: 580px;
-      margin: 0 auto;
-      padding: 16px 14px 40px;
-    }
-
-    .dossier-header {
-      background: rgba(15, 14, 26, 0.88);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 92, 147, 0.3);
-      border-radius: 20px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-    }
-
-    .filter-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-top: 12px;
-    }
-    .filter-pill {
-      flex-shrink: 0;
-      padding: 7px 11px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--sand);
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .filter-pill.active {
-      background: var(--pink);
-      border-color: var(--pink);
-      color: #fff;
-    }
-
-    .suspects-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    @media (min-width: 520px) {
-      .suspects-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .suspect-file {
-      position: relative;
-      background: rgba(20, 19, 32, 0.92);
-      border: 1px solid rgba(245, 239, 230, 0.14);
-      border-radius: 16px;
-      padding: 12px 10px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      overflow: hidden;
-      transition: transform 0.15s ease, border-color 0.2s ease, opacity 0.2s ease;
-    }
-    .suspect-file.status-top {
-      border-color: var(--pink);
-      box-shadow: 0 0 18px rgba(255, 92, 147, 0.28), inset 0 0 14px rgba(251, 191, 36, 0.12);
-      background: linear-gradient(155deg, rgba(44, 20, 38, 0.95), rgba(20, 19, 32, 0.95));
-    }
-    .suspect-file.status-discarded {
-      opacity: 0.56;
-      filter: grayscale(0.5);
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    .suspect-pin {
-      position: absolute;
-      top: 7px;
-      right: 8px;
-      font-size: 0.9rem;
-    }
-
-    .suspect-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #2B2440, #1A1828);
-      border: 1px solid rgba(245, 239, 230, 0.22);
-      display: grid;
-      place-items: center;
-      font-family: var(--font-display);
-      font-weight: 900;
-      font-size: 1rem;
-      color: var(--beige);
-    }
-    .suspect-file.status-top .suspect-avatar {
-      background: linear-gradient(135deg, var(--pink), var(--gold));
-      color: #141418;
-      border-color: var(--beige);
-    }
-
-    .discarded-stamp {
-      position: absolute;
-      top: 34%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-14deg);
-      border: 2.5px solid var(--red);
-      background: rgba(15, 10, 14, 0.88);
-      color: var(--red);
-      font-size: 0.72rem;
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      padding: 3px 8px;
-      border-radius: 6px;
-      pointer-events: none;
-      z-index: 3;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
-    }
-
-    .suspect-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      margin-top: auto;
-    }
-    .sus-act-btn {
-      padding: 6px 0;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .sus-act-btn.on-top { background: rgba(255, 92, 147, 0.28); border-color: var(--pink); }
-    .sus-act-btn.on-disc { background: rgba(239, 68, 68, 0.25); border-color: var(--red); }
-
-    /* =========================================================
-       MODALES, CHAT DIARIO & MINIJUEGOS
-       ========================================================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 9, 14, 0.86);
-      backdrop-filter: blur(8px);
-      z-index: 500;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 460px;
-      max-height: 92dvh;
-      overflow-y: auto;
-      background: #17171E;
-      border: 1px solid rgba(255, 92, 147, 0.36);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-      animation: springPop 0.26s ease;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .modal-close {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--beige);
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    /* Chat Diario */
-    .chat-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      max-height: 240px;
-      overflow-y: auto;
-      padding: 10px;
-      border-radius: 16px;
-      background: rgba(11, 11, 16, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      margin-bottom: 12px;
-    }
-    .chat-bubble {
-      max-width: 86%;
-      padding: 9px 12px;
-      border-radius: 14px;
-      font-size: 0.83rem;
-      line-height: 1.35;
-    }
-    .chat-bubble.me {
-      align-self: flex-end;
-      background: linear-gradient(135deg, var(--pink), #C81E68);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-    .chat-bubble.tai {
-      align-self: flex-start;
-      background: rgba(245, 239, 230, 0.12);
-      color: var(--beige);
-      border: 1px solid rgba(245, 239, 230, 0.18);
-      border-bottom-left-radius: 4px;
-    }
-    .chat-q-btn {
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--beige);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 6px;
-    }
-    .chat-q-btn:active { background: rgba(255, 92, 147, 0.22); }
-
-    /* M1 Arcade + Hielo */
-    .game-canvas-wrap {
-      position: relative;
-      width: 100%;
-      height: 320px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid rgba(251, 191, 36, 0.42);
-      background: linear-gradient(180deg, #1A1522 0%, #2A1F1C 78%, #473626 100%);
-      touch-action: none;
-    }
-    #snacks-canvas { display: block; width: 100%; height: 100%; }
-
-    .ice-box {
-      position: relative;
-      border-radius: 18px;
-      padding: 24px 16px;
-      text-align: center;
-      background: linear-gradient(145deg, rgba(186, 230, 253, 0.26), rgba(56, 189, 248, 0.15));
-      border: 2px solid rgba(186, 230, 253, 0.58);
-      box-shadow: inset 0 0 28px rgba(186, 230, 253, 0.25);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    /* M2 Memotest 4x4 */
-    .memo-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin: 10px 0;
-    }
-    .memo-card { aspect-ratio: 1 / 1; perspective: 700px; cursor: pointer; }
-    .memo-inner { position: relative; width: 100%; height: 100%; transition: transform 0.36s ease; transform-style: preserve-3d; }
-    .memo-card.flipped .memo-inner, .memo-card.matched .memo-inner { transform: rotateY(180deg); }
-    .memo-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px; display: grid; place-items: center; }
-    .memo-front { background: linear-gradient(135deg, #2A2320, #1D1A20); border: 1px solid rgba(230, 213, 195, 0.32); }
-    .memo-back { transform: rotateY(180deg); background: linear-gradient(135deg, var(--beige), var(--sand)); border: 2px solid var(--pink); }
-    .memo-card.matched .memo-back { border-color: var(--green); box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); }
-
-    /* M3 Raspadita */
-    .scratch-wrap {
-      position: relative;
-      width: 100%;
-      height: 210px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid var(--sand);
-      background: linear-gradient(135deg, #241824, #18181F);
-      touch-action: none;
-      user-select: none;
-    }
-    .scratch-secret {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 16px;
-    }
-    #scratch-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
-
-    /* M4 Ahorcado */
-    .hangman-blanks {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin: 10px 0 14px;
-    }
-    .hm-letter {
-      width: 34px;
-      height: 42px;
-      border-bottom: 3px solid var(--pink);
-      display: grid;
-      place-items: center;
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--beige);
-    }
-    .hm-keyboard {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 5px;
-    }
-    .hm-key {
-      width: 32px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--beige);
-      font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-    .hm-key.used-ok { background: rgba(16, 185, 129, 0.25); border-color: var(--green); color: #6EE7B7; }
-    .hm-key.used-bad { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); opacity: 0.45; }
-
-    /* M_RADIO: SINTONIZADOR DE FRECUENCIA + BARRA INFINITA 99% */
-    .radio-deck {
-      background: linear-gradient(180deg, #101119 0%, #171422 100%);
-      border: 1px solid rgba(255, 92, 147, 0.4);
-      border-radius: 18px;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .radio-screen {
-      background: #08090E;
-      border: 1px solid rgba(45, 212, 191, 0.35);
-      border-radius: 14px;
-      padding: 14px 12px;
-      text-align: center;
-      box-shadow: inset 0 0 22px rgba(45, 212, 191, 0.08);
-    }
-    .radio-freq-readout {
-      font-family: var(--font-display);
-      font-size: 2.1rem;
-      font-weight: 900;
-      color: var(--aqua);
-      letter-spacing: 0.04em;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 18px rgba(45, 212, 191, 0.45);
-      line-height: 1.1;
-    }
-    .radio-wave-bars {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 4px;
-      height: 28px;
-      margin: 10px 0 6px;
-    }
-    .radio-wave-bar {
-      width: 5px;
-      height: 6px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, var(--aqua), var(--pink));
-      transition: height 0.12s ease;
-    }
-    .radio-signal-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-    }
-    .radio-signal-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--red), var(--gold), var(--aqua));
-      transition: width 0.15s ease;
-    }
-    .radio-glitch-preview {
-      min-height: 54px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(245, 239, 230, 0.2);
-      font-size: 0.8rem;
-      color: var(--sand);
-      text-align: center;
-      transition: filter 0.15s ease;
-    }
-    .radio-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #272736, rgba(255, 92, 147, 0.45), #272736);
-      outline: none;
-      cursor: pointer;
-    }
-    .radio-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--beige), var(--pink));
-      border: 2px solid #fff;
-      box-shadow: 0 0 14px var(--pink-glow);
-      cursor: pointer;
-    }
-    .radio-fine-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-    .radio-fine-btn {
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 92, 147, 0.42);
-      background: rgba(255, 92, 147, 0.14);
-      color: var(--beige);
-      font-size: 0.85rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .radio-fine-btn:active { transform: scale(0.95); background: rgba(255, 92, 147, 0.3); }
-
-    .troll-loader-box {
-      background: rgba(15, 15, 22, 0.88);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      border-radius: 14px;
-      padding: 13px;
-      text-align: left;
-    }
-    .troll-track {
-      width: 100%;
-      height: 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      margin: 8px 0 6px;
-    }
-    .troll-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: repeating-linear-gradient(
-        -45deg,
-        var(--pink) 0px,
-        var(--pink) 10px,
-        var(--gold) 10px,
-        var(--gold) 20px
-      );
-      background-size: 200% 100%;
-      animation: trollStripe 1.2s linear infinite;
-      transition: width 0.25s ease;
-    }
-    @keyframes trollStripe {
-      0% { background-position: 0% 0%; }
-      100% { background-position: 40px 0%; }
-    }
-
-    /* M4: ALERTA ROJA & CORTE LIMPIO A LOS 2.5s */
-    #warning-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 800;
-      background: #0B080A;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      overflow: hidden;
-    }
-    .warning-vignette {
-      position: absolute;
-      inset: 0;
-      box-shadow: inset 0 0 110px rgba(239, 68, 68, 0.85);
-      animation: redFlash 0.55s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-    @keyframes redFlash {
-      0% { opacity: 0.3; }
-      100% { opacity: 1; }
-    }
-    .hazard-stripe {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 18px;
-      background: repeating-linear-gradient(-45deg, #FBBF24 0px, #FBBF24 14px, #111114 14px, #111114 28px);
-      z-index: 2;
-    }
-    .hazard-top { top: 0; }
-    .hazard-bottom { bottom: 0; }
-
-    .screen-shake { animation: shakeAnim 0.38s ease-in-out 3; }
-    @keyframes shakeAnim {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-6px, 3px); }
-      40% { transform: translate(6px, -3px); }
-      60% { transform: translate(-4px, -2px); }
-      80% { transform: translate(4px, 2px); }
-    }
-
-    .pre-scare-num {
-      font-family: var(--font-display);
-      font-size: clamp(4.5rem, 22vw, 6.8rem);
-      font-weight: 900;
-      color: var(--red);
-      text-shadow: 0 0 32px rgba(239, 68, 68, 0.72);
-      line-height: 1;
-      margin: 14px 0;
-    }
-
-    /* M5: CERRADURA & CRYPTEX */
-    .safe-dial-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-    #safe-canvas { width: 245px; height: 245px; max-width: 100%; }
-
-    .cryptex-row {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin: 14px 0;
-    }
-    .cryptex-wheel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(180deg, #272730, #16161C, #272730);
-      border: 2px solid rgba(255, 92, 147, 0.48);
-      border-radius: 16px;
-      padding: 8px;
-      width: 76px;
-    }
-    .wheel-arrow {
-      width: 100%;
-      height: 30px;
-      border-radius: 9px;
-      border: none;
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--beige);
-      font-size: 0.92rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .wheel-arrow:active { background: var(--pink); }
-    .wheel-letter {
-      width: 52px;
-      height: 52px;
-      border-radius: 11px;
-      border: 1px solid rgba(245, 239, 230, 0.22);
-      background: #0F0F13;
-      color: var(--beige);
-      font-size: 1.75rem;
-      font-weight: 800;
-      text-align: center;
-      text-transform: uppercase;
-      outline: none;
-    }
-
-    /* WRAPPED FINAL: REFLECTOR & TICKET */
-    .spotlight-stage {
-      position: relative;
-      width: 100%;
-      min-height: 265px;
-      border-radius: 22px;
-      background: #07070A;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      text-align: center;
-    }
-    .spotlight-beam {
-      position: absolute;
-      top: -24px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 145%;
-      height: 125%;
-      background: radial-gradient(ellipse 56% 78% at 50% 0%, rgba(255, 240, 200, 0.44) 0%, rgba(255, 92, 147, 0.18) 46%, transparent 78%);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
-    }
-    .spotlight-false-wrap {
-      position: relative;
-      z-index: 2;
-      opacity: 0;
-      transition: opacity 0.4s ease, transform 0.4s ease;
-    }
-    .false-text-line {
-      position: relative;
-      display: inline-block;
-      font-family: var(--font-display);
-      font-size: 1.32rem;
-      font-weight: 800;
-      color: var(--beige);
-      padding: 0 4px;
-    }
-    .false-text-line::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 52%;
-      height: 3.5px;
-      width: 0%;
-      background: var(--red);
-      border-radius: 4px;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .spotlight-false-wrap.struck {
-      opacity: 0.65 !important;
-      transform: scale(0.88) translateY(-4px);
-    }
-    .spotlight-false-wrap.struck .false-text-line::after { width: 100%; }
-
-    .spotlight-true-box {
-      position: relative;
-      z-index: 2;
-      margin-top: 14px;
-      padding: 15px 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, var(--pink), #C81E68);
-      border: 2px solid var(--beige);
-      color: #fff;
-      box-shadow: 0 12px 34px var(--pink-glow);
-      animation: springPop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .holo-ticket {
-      border-radius: 20px;
-      padding: 20px 16px;
-      color: #141418;
-      background: linear-gradient(125deg, #F5EFE6 0%, #F9A8D4 35%, #FDE68A 70%, #F5EFE6 100%);
-      background-size: 220% 220%;
-      animation: holoShimmer 5s ease infinite;
-      border: 2px dashed #141418;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
-    }
-    @keyframes holoShimmer {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .bet-chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 92, 147, 0.5);
-      background: rgba(255, 92, 147, 0.16);
-      color: var(--beige);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* PANEL QA SECRETO */
-    #admin-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 9000;
-      background: rgba(15, 23, 42, 0.96);
-      border-bottom: 2px solid var(--gold);
-      padding: 8px 10px;
-      font-size: 0.72rem;
-      color: #F8FAFC;
-      backdrop-filter: blur(10px);
-    }
-    .admin-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-      max-width: 640px;
-      margin: 0 auto 5px;
-    }
-    .admin-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 4px 8px;
-      border-radius: 7px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .admin-btn.active { background: var(--gold); color: #111; border-color: var(--gold); }
-  </style>
-</head>
-<body data-sky="night">
-
-  <!-- Fondo Playero Dinámico + Estrellas + Luna + Olas -->
-  <div class="beach-backdrop" aria-hidden="true">
-    <div class="sky-stars" id="sky-stars"></div>
-    <div class="sky-moon"></div>
-    <div class="moon-reflection"></div>
-  </div>
-  <div class="floating-snacks-layer" id="floating-snacks-layer"></div>
-  <div class="beach-waves" aria-hidden="true">
-    <svg class="wave-1" viewBox="0 0 1440 110" preserveAspectRatio="none">
-      <path fill="#F472B6" fill-opacity="0.18" d="M0,58 C240,110 480,10 720,58 C960,110 1200,10 1440,58 L1440,110 L0,110 Z"></path>
-    </svg>
-    <svg class="wave-2" viewBox="0 0 1440 110" preserveAspectRatio="none">
-      <path fill="#E6D5C3" fill-opacity="0.24" d="M0,74 C300,20 600,105 900,64 C1140,26 1320,90 1440,74 L1440,110 L0,110 Z"></path>
-    </svg>
-  </div>
-
-  <!-- Confeti, Toasts & Notificación Diaria -->
-  <canvas id="confetti-canvas"></canvas>
-  <div id="toast-container"></div>
-  <div id="fake-sys-notif" role="status" aria-live="polite" onclick="hideDailyNotification()">
-    <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); font-weight:700; margin-bottom:4px;">
-      <span><span id="daily-notif-icon">🔒</span> TAI_2026 · ahora</span>
-      <span style="opacity:0.65;">✕</span>
-    </div>
-    <div id="daily-notif-text" style="font-size:0.88rem; font-weight:700; color:var(--beige); line-height:1.35;">
-      No confíes tanto en tu TAI...
-    </div>
-  </div>
-
-  <!-- Panel QA Secreto -->
-  <div id="admin-bar" class="hidden">
-    <div class="admin-row" style="justify-content:space-between;">
-      <strong>🛠️ PANEL QA / TESTING</strong>
-      <button class="admin-btn" onclick="toggleAdminBar(false)">Cerrar ✕</button>
-    </div>
-    <div class="admin-row">
-      <span>Fecha:</span>
-      <button class="admin-btn" data-simdate="" onclick="setSimDate(null)">Real</button>
-      <button class="admin-btn" data-simdate="2026-12-18T11:00:00-03:00" onclick="setSimDate('2026-12-18T11:00:00-03:00')">18 Dic</button>
-      <button class="admin-btn" data-simdate="2026-12-19T11:00:00-03:00" onclick="setSimDate('2026-12-19T11:00:00-03:00')">19 Dic</button>
-      <button class="admin-btn" data-simdate="2026-12-20T11:00:00-03:00" onclick="setSimDate('2026-12-20T11:00:00-03:00')">20 Dic</button>
-      <button class="admin-btn" data-simdate="2026-12-21T11:00:00-03:00" onclick="setSimDate('2026-12-21T11:00:00-03:00')">21 Dic</button>
-      <button class="admin-btn" data-simdate="2026-12-22T09:00:00-03:00" onclick="setSimDate('2026-12-22T09:00:00-03:00')">22 Dic (09:00)</button>
-      <button class="admin-btn" data-simdate="2026-12-23T11:00:00-03:00" onclick="setSimDate('2026-12-23T11:00:00-03:00')">23 Dic (11:00)</button>
-      <button class="admin-btn" data-simdate="2026-12-23T13:00:00-03:00" onclick="setSimDate('2026-12-23T13:00:00-03:00')">23 Dic (13:00)</button>
-    </div>
-    <div class="admin-row">
-      <span>Ir a:</span>
-      <button class="admin-btn" onclick="openPreAudioGate()">🎧 Pre-Audio</button>
-      <button class="admin-btn" onclick="openInitialWrapped()">✨ Wrapped Ini</button>
-      <button class="admin-btn" onclick="goToHub()">🏠 Hub</button>
-      <button class="admin-btn" onclick="openSuspectsView()">🕵️ Sospechosos</button>
-      <button class="admin-btn" onclick="FinalWrapped.open()">🎁 Wrapped Fin</button>
-    </div>
-    <div class="admin-row" style="margin-bottom:0;">
-      <button class="admin-btn" style="background:#7C3AED;" onclick="showDailyNotification(true)">🔔 Probar notif del día</button>
-      <button class="admin-btn" style="background:#0D9488;" onclick="adminAutoCompleteCurrentGame()">⚡ Auto-completar juego</button>
-      <button class="admin-btn" style="background:#2563EB;" onclick="adminResetChatDaily()">💬 Reset chat diario</button>
-      <button class="admin-btn" style="background:#B91C1C;" onclick="adminResetAll()">🗑️ Resetear todo</button>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       2. PANTALLA PREVIA DE AUDIO / OFICINA
-       ========================================================= -->
-  <section id="view-audio-gate">
-    <div class="gate-card">
-      <div class="chip chip-pink" style="margin-bottom:12px;">🎧 ANTES DE EMPEZAR</div>
-      <h1 style="font-size:1.52rem; font-weight:900; color:var(--beige); line-height:1.18; margin-bottom:10px;">
-        ¿Dónde estás abriendo esto?
-      </h1>
-      <p style="font-size:0.84rem; color:var(--sand); margin-bottom:18px;">
-        Esta experiencia tiene música y efectos de sonido. Elegí cómo preferís arrancar (después podés cambiarlo desde arriba):
-      </p>
-      <div style="display:flex; flex-direction:column; gap:11px;">
-        <button class="gate-option btn-ghost" onclick="chooseAudioGate(false)">
-          <span style="font-size:0.98rem; font-weight:800; color:var(--beige);">🏢 Estoy en el trabajo</span>
-          <span style="font-size:0.78rem; color:var(--text-muted);">Arranca silenciado (sin música ni alarma).</span>
-        </button>
-        <button class="gate-option btn-primary" style="border:none;" onclick="chooseAudioGate(true)">
-          <span style="font-size:0.98rem; font-weight:800; color:#fff;">🎧 Afuera / Con auris</span>
-          <span style="font-size:0.78rem; color:rgba(255,255,255,0.9);">Activa la música, efectos y sirena interactiva.</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       3. VISTA 1: TAI WRAPPED INICIAL (5 SLIDES)
-       ========================================================= -->
-  <section id="view-wrapped-initial" class="stories-shell hidden">
-    <div class="stories-header-wrap">
-      <div class="stories-progress" id="init-progress"></div>
-      <div class="stories-topbar">
-        <span>✨ TAI 2026</span>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span id="init-slide-counter">1 / 5</span>
-          <button class="audio-pill js-audio-pill" onclick="toggleSound()" aria-label="Sonido">
-            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
-            <span class="js-sound-icon">🔇</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="stories-stage">
-      <!-- SLIDE 1 -->
-      <div class="story-slide active" data-init-slide="0">
-        <div class="chip chip-pink k-in" style="--d:0.05s; align-self:flex-start;">✨ EDICIÓN ESPECIAL 2026</div>
-        <h2 class="k-in" style="--d:0.14s; font-size:2.1rem; font-weight:900; line-height:1.08; color:var(--beige);">
-          TAI WRAPPED<br><span style="color:var(--pink-pastel);">PARA AGOS</span>
-        </h2>
-        <p class="k-in" style="--d:0.26s; font-size:0.95rem; color:var(--sand);">
-          Una revisión interactiva de todo lo que fue pasando en este TAI 2026: de los papelitos en el escritorio (incluyendo ese "mala mía, corté el borde jaja" ✂️) pasamos directo a tu propia app.
-        </p>
-        <div class="k-in" style="--d:0.38s; background:rgba(255,255,255,0.06); border:1px solid rgba(251,191,36,0.34); border-radius:16px; padding:14px; display:flex; align-items:center; gap:12px;">
-          <span style="font-size:1.65rem;">🏖️</span>
-          <p style="font-size:0.85rem; color:var(--beige);">
-            Repasá lo que ya sabés, destapá el resultado del Quiz 3 y sumá nuevas pistas hasta el miércoles 23.
-          </p>
-        </div>
-      </div>
-
-      <!-- SLIDE 2: STATS -->
-      <div class="story-slide" data-init-slide="1">
-        <div class="chip chip-gold k-in" style="--d:0.05s; align-self:flex-start;">📊 RESUMEN HASTA HOY</div>
-        <h2 class="k-in" style="--d:0.14s; font-size:1.6rem; font-weight:900; color:var(--beige);">
-          Los números de este TAI 2026:
-        </h2>
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <div class="stat-row k-in" style="--d:0.22s;">
-            <div class="stat-num" data-countup="2">0</div>
-            <div style="flex:1; font-size:0.88rem; font-weight:700;">Papelitos en tu escritorio 📄</div>
-          </div>
-          <div class="stat-row k-in" style="--d:0.30s;">
-            <div class="stat-num" data-countup="3">0</div>
-            <div style="flex:1; font-size:0.88rem; font-weight:700;">Quizzes jugados hasta ahora 🎯</div>
-          </div>
-          <div class="stat-row k-in" style="--d:0.38s;">
-            <div class="stat-num" data-countup="100" data-suffix="%">0%</div>
-            <div style="flex:1; font-size:0.88rem; font-weight:700;">Nivel de misterio activo 🕵️</div>
-          </div>
-          <div class="stat-row k-in" style="--d:0.46s;">
-            <div class="stat-num" data-countup="1">0</div>
-            <div style="flex:1; font-size:0.88rem; font-weight:700;">Secreto muy bien guardado 🤫</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLIDE 3: FLIP CARDS 3D -->
-      <div class="story-slide" data-init-slide="2">
-        <div class="chip chip-beige k-in" style="--d:0.05s; align-self:flex-start;">🗂️ LO QUE YA SABÉS</div>
-        <h2 class="k-in" style="--d:0.12s; font-size:1.5rem; font-weight:900; color:var(--beige);">
-          Tocá cada carta para repasarlo:
-        </h2>
-        <div class="flip-grid k-in" style="--d:0.22s;">
-          <div class="flip-card" onclick="flipStoryCard(this)">
-            <div class="flip-inner">
-              <div class="flip-front">✅ Confirmado #1<span style="font-size:0.68rem; color:var(--pink-pastel); margin-top:4px;">Tocá para ver</span></div>
-              <div class="flip-back">🎂 Tengo entre 22 y 26 años (inclusive)</div>
-            </div>
-          </div>
-          <div class="flip-card" onclick="flipStoryCard(this)">
-            <div class="flip-inner">
-              <div class="flip-front">✅ Confirmado #2<span style="font-size:0.68rem; color:var(--pink-pastel); margin-top:4px;">Tocá para ver</span></div>
-              <div class="flip-back">🐾 Tengo de fondo en el celu mi mascota</div>
-            </div>
-          </div>
-          <div class="flip-card" onclick="flipStoryCard(this)">
-            <div class="flip-inner">
-              <div class="flip-front">✅ Confirmado #3<span style="font-size:0.68rem; color:var(--pink-pastel); margin-top:4px;">Tocá para ver</span></div>
-              <div class="flip-back">📚 No estudio Ingeniería</div>
-            </div>
-          </div>
-          <div class="flip-card" onclick="flipStoryCard(this)">
-            <div class="flip-inner">
-              <div class="flip-front">❌ Descartado<span style="font-size:0.68rem; color:var(--sand); margin-top:4px;">Tocá para ver</span></div>
-              <div class="flip-back discarded">No estoy recibido/a • No estudio Ing. Industrial • No bajo a comer con vos • No tengo iPhone • No entré en junio • No soy mujer</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLIDE 4: REVELACIÓN QUIZ 3 -->
-      <div class="story-slide" data-init-slide="3">
-        <div class="chip chip-pink k-in" style="--d:0.05s; align-self:flex-start;">🔎 RESULTADO PENDIENTE</div>
-        <h2 class="k-in" style="--d:0.12s; font-size:1.5rem; font-weight:900; color:var(--beige);">
-          Devolución del Quiz 3 (2V / 2F):
-        </h2>
-        <div style="display:flex; flex-direction:column; gap:8px;" class="k-in" style="--d:0.22s;">
-          <div class="q3-card" data-q3="false" onclick="revealQ3Card(this)">
-            <span>🪑 Nos sentamos en ≠ mesa <small style="color:var(--text-muted);">(marcaste)</small></span>
-            <span class="q3-badge chip chip-beige">¿?</span>
-          </div>
-          <div class="q3-card" data-q3="true" onclick="revealQ3Card(this)">
-            <span>🥤 Uso stickers en mi vaso <small style="color:var(--text-muted);">(marcaste)</small></span>
-            <span class="q3-badge chip chip-beige">¿?</span>
-          </div>
-          <div class="q3-card" data-q3="true" onclick="revealQ3Card(this)">
-            <span>⌚ Uso reloj analógico</span>
-            <span class="q3-badge chip chip-beige">¿?</span>
-          </div>
-          <div class="q3-card" data-q3="false" onclick="revealQ3Card(this)">
-            <span>🔤 Mi nombre empieza con "P"</span>
-            <span class="q3-badge chip chip-beige">¿?</span>
-          </div>
-        </div>
-        <button id="q3-reveal-all-btn" class="btn btn-primary k-in" style="--d:0.32s; padding:11px;" onclick="revealAllQ3()">
-          ✨ Revelar las 4 ahora
-        </button>
-        <div id="q3-summary-badge" class="hidden" style="text-align:center; padding:10px; border-radius:14px; background:rgba(45,212,191,0.16); border:1px solid var(--aqua); font-weight:800; color:var(--beige); font-size:0.86rem;">
-          ✅ 1 de 2 acertadas. Expediente actualizado.
-        </div>
-      </div>
-
-      <!-- SLIDE 5: MODALIDAD DE FINDE -->
-      <div class="story-slide" data-init-slide="4">
-        <div class="chip chip-gold k-in" style="--d:0.05s; align-self:flex-start;">🗓️ ELEGÍ TU RITMO</div>
-        <h2 class="k-in" style="--d:0.12s; font-size:1.58rem; font-weight:900; color:var(--beige);">
-          ¿Cómo querés jugar el finde?
-        </h2>
-        <div style="display:flex; flex-direction:column; gap:10px;" class="k-in" style="--d:0.22s;">
-          <button class="btn btn-beige" style="flex-direction:column; align-items:flex-start; text-align:left; padding:15px;" onclick="chooseWeekendAndEnter('manija')">
-            <span style="font-size:1rem;">🏖️ Modo Manija</span>
-            <span style="font-size:0.78rem; font-weight:600; opacity:0.82;">Habilita Misión 2 el Sáb 19/12 y Misión 3 el Dom 20/12.</span>
-          </button>
-          <button class="btn btn-ghost" style="flex-direction:column; align-items:flex-start; text-align:left; padding:15px; border-color:rgba(255,92,147,0.45);" onclick="chooseWeekendAndEnter('oficina')">
-            <span style="font-size:1rem; color:var(--beige);">💻 Modo Oficina</span>
-            <span style="font-size:0.78rem; font-weight:500; color:var(--sand);">Habilita Misiones 2 y 3 recién el Lun 21/12 junto con la 4.</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="stories-nav">
-      <button id="init-prev-btn" class="btn btn-ghost" onclick="prevInitSlide()">← Anterior</button>
-      <button id="init-next-btn" class="btn btn-beige" onclick="nextInitSlide()">Siguiente →</button>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       4. VISTA 2: HUB PRINCIPAL
-       ========================================================= -->
-  <main id="view-hub" class="hidden">
-    <div class="hub-container">
-      <header class="hub-header">
-        <div class="hub-top-row">
-          <div class="brand-logo" onclick="handleSecretLogoTap()">
-            <div class="brand-icon">🏖️</div>
-            <div>
-              <h1 style="font-size:1.18rem; font-weight:900; color:var(--beige); line-height:1.1;">TAI • Agos</h1>
-              <p id="hub-subtitle" style="font-size:0.74rem; color:var(--sand);">Misiones TAI 2026</p>
-            </div>
-          </div>
-          <button class="audio-pill js-audio-pill" onclick="toggleSound()" aria-label="Sonido">
-            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
-            <span class="js-sound-icon">🔇</span>
-          </button>
-        </div>
-
-        <div class="quick-bar">
-          <button class="quick-btn highlight" onclick="openSuspectsView()">
-            🕵️ Sospechosos <span class="quick-badge" id="hub-suspects-badge">17</span>
-          </button>
-          <button class="quick-btn" onclick="openExpedienteModal()">📁 Expediente</button>
-          <button class="quick-btn" onclick="openChatModal()">💬 Preguntale al TAI</button>
-          <button class="quick-btn" onclick="openInitialWrapped()">✨ Wrapped</button>
-        </div>
-
-        <div class="mode-bar">
-          <span id="hub-mode-label">🏖️ Modo Manija (Sáb y Dom)</span>
-          <button class="mode-pill-btn" onclick="toggleWeekendModeFromHub()">Cambiar</button>
-        </div>
-
-        <div id="hub-live-eq" class="live-eq-strip hidden" aria-hidden="true">
-          <span style="font-size:0.72rem; font-weight:800; color:var(--pink-pastel); letter-spacing:0.03em;">♪ AUDIO EN VIVO</span>
-          <div class="live-eq-bars" id="hub-live-eq-bars">
-            <span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span>
-            <span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span>
-            <span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span><span class="live-eq-bar"></span>
-            <span class="live-eq-bar"></span><span class="live-eq-bar"></span>
-          </div>
-        </div>
-      </header>
-
-      <div id="regalo-banner" class="regalo-banner hidden">
-        <div style="font-size:0.83rem; font-weight:700; color:var(--beige);">
-          🎁 Paquete detectado. Ya casi estamos...
-        </div>
-        <button class="btn btn-primary" style="padding:8px 12px; font-size:0.78rem;" onclick="openMission('m5')">Caja Fuerte 🔓</button>
-      </div>
-
-      <section class="missions-list" id="missions-list"></section>
-
-      <footer class="hub-footer-countdown">
-        <div class="footer-tagline">Lo mejor está por venir...</div>
-        <div class="digital-countdown">
-          <div class="cd-unit"><div class="cd-val" id="cd-d">00</div><div class="cd-lbl">Días</div></div>
-          <div class="cd-unit"><div class="cd-val" id="cd-h">00</div><div class="cd-lbl">Horas</div></div>
-          <div class="cd-unit"><div class="cd-val" id="cd-m">00</div><div class="cd-lbl">Min</div></div>
-          <div class="cd-unit"><div class="cd-val" id="cd-s">00</div><div class="cd-lbl">Seg</div></div>
-        </div>
-      </footer>
-    </div>
-  </main>
-
-  <!-- =========================================================
-       6. MURO DE SOSPECHOSOS (FULL-SCREEN NOIR MISTERIO)
-       ========================================================= -->
-  <section id="view-suspects" class="hidden">
-    <div class="noir-grid-bg" aria-hidden="true"></div>
-    <div class="noir-spotlight" aria-hidden="true"></div>
-    <svg class="noir-threads-svg" viewBox="0 0 600 900" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="60" y1="120" x2="290" y2="260" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="6 5" />
-      <line x1="290" y1="260" x2="520" y2="180" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="6 5" />
-      <line x1="290" y1="260" x2="140" y2="520" stroke="#EF4444" stroke-width="1.5" />
-      <line x1="140" y1="520" x2="470" y2="680" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="5 5" />
-      <circle cx="290" cy="260" r="5" fill="#EF4444" />
-      <circle cx="140" cy="520" r="5" fill="#EF4444" />
-    </svg>
-
-    <div class="suspects-shell">
-      <div class="dossier-header">
-        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
-          <div>
-            <div class="chip chip-pink" style="margin-bottom:6px;">📂 ARCHIVO CLASIFICADO</div>
-            <h2 style="font-size:1.22rem; font-weight:900; color:var(--beige); line-height:1.15;">
-              CASO TAI 2026 — MURO DE SOSPECHOSOS
-            </h2>
-            <p style="font-size:0.78rem; color:var(--sand); margin-top:5px;">
-              Tocá cada ficha para marcar como Sospechoso 🎯, tachar como DESCARTADO ❌ o anotar algo.
-            </p>
-          </div>
-          <button class="modal-close" onclick="closeSuspectsView()" aria-label="Cerrar">✕</button>
-        </div>
-
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding:8px 11px; border-radius:11px; background:rgba(255,255,255,0.05); font-size:0.78rem; font-weight:700; color:var(--beige);">
-          <span id="suspects-live-stat">Quedan 17 en carrera</span>
-          <span id="suspects-top-stat" style="color:var(--pink-pastel);">0 en la mira</span>
-        </div>
-
-        <div class="filter-pills" id="suspects-filters"></div>
-      </div>
-
-      <div class="suspects-grid" id="suspects-grid"></div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       M4: OVERLAY DE SUSTO INMINENTE (3-2-1) & ALERTA CON CORTE
-       ========================================================= -->
-  <section id="warning-overlay" class="hidden">
-    <div id="warning-vignette" class="warning-vignette hidden"></div>
-    <div id="hazard-top" class="hazard-stripe hazard-top hidden"></div>
-    <div id="hazard-bottom" class="hazard-stripe hazard-bottom hidden"></div>
-
-    <!-- FASE 1: 3-2-1 -->
-    <div id="warning-phase-1" class="hidden" style="position:relative; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; width:100%; max-width:380px; padding:18px;">
-      <div class="chip chip-pink" style="background:rgba(239,68,68,0.22); border-color:#EF4444; color:#FCA5A5;">
-        ⚠️ AVISO: SUSTO INMINENTE EN...
-      </div>
-      <div id="pre-scare-countdown" class="pre-scare-num">3</div>
-    </div>
-
-    <!-- FASE 2 Y 3: IMPACTO (2.5s MAX) + PLACAS LIMPIAS -->
-    <div id="warning-phase-2" class="hidden" style="position:relative; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; width:100%; max-width:420px; padding:22px 18px;">
-      <div id="warning-badge" class="chip chip-pink" style="margin-bottom:20px; background:rgba(239,68,68,0.24); border-color:#EF4444; color:#FCA5A5;">
-        🚨 ALERTA DEL SISTEMA
-      </div>
-      <div id="cinematic-text" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; width:100%; font-family:var(--font-display); font-size:clamp(1.16rem, 4.8vw, 1.48rem); font-weight:800; color:var(--beige); min-height:138px; line-height:1.35; word-break:break-word;"></div>
-      <button id="cinematic-next-btn" class="btn btn-beige" style="width:100%; margin-top:22px;" onclick="advanceConfessionStep()">
-        Continuar →
-      </button>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       8. VISTA 3: TAI WRAPPED FINAL (5 SLIDES, CONTROLADOR LIMPIO)
-       ========================================================= -->
-  <section id="view-wrapped-final" class="stories-shell hidden">
-    <div class="stories-header-wrap">
-      <div class="stories-progress" id="final-progress"></div>
-      <div class="stories-topbar">
-        <span>🎁 TAI WRAPPED FINAL • 23/12</span>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span id="final-slide-counter">1 / 5</span>
-          <button class="audio-pill js-audio-pill" onclick="toggleSound()" aria-label="Sonido">
-            <span class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
-            <span class="js-sound-icon">🔇</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="stories-stage">
-      <!-- FINAL SLIDE 1 -->
-      <div class="story-slide active" data-final-slide="0">
-        <div class="chip chip-green k-in" style="--d:0.05s; align-self:flex-start;">🔓 23 DE DICIEMBRE</div>
-        <h2 class="k-in" style="--d:0.15s; font-size:2.05rem; font-weight:900; line-height:1.08; color:var(--beige);">
-          🎁 ¡CAJA FUERTE<br><span style="color:var(--pink-pastel);">ABIERTA!</span>
-        </h2>
-        <p class="k-in" style="--d:0.26s; font-size:0.95rem; color:var(--sand);">
-          Código digital y código del regalo verificados. Este es el cierre oficial de tu expediente TAI 2026.
-        </p>
-        <div class="k-in" style="--d:0.36s; background:rgba(255,255,255,0.06); border:1px solid rgba(255,92,147,0.35); border-radius:18px; padding:16px; text-align:center; font-size:2.1rem;">
-          🎁 🏖️ 🥨 ✨
-        </div>
-      </div>
-
-      <!-- FINAL SLIDE 2: IDENTIKIT -->
-      <div class="story-slide" data-final-slide="1">
-        <div class="chip chip-aqua k-in" style="--d:0.05s; align-self:flex-start;">🕵️‍♀️ IDENTIKIT DEFINITIVO</div>
-        <h2 class="k-in" style="--d:0.12s; font-size:1.5rem; font-weight:900; color:var(--beige);">Todo lo que reuniste:</h2>
-        <div class="k-in" style="--d:0.22s; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.38); border-radius:16px; padding:13px; font-size:0.83rem; color:var(--beige);">
-          <strong style="color:#6EE7B7; display:block; margin-bottom:6px;">✅ Confirmado:</strong>
-          <ul style="margin-left:18px; display:flex; flex-direction:column; gap:4px;">
-            <li>Entre 22 y 26 años • Fondo de celu: mi mascota</li>
-            <li>Uso stickers en mi vaso y reloj analógico</li>
-            <li>Cumplo años en pleno invierno y soy de Leo ♌❄️</li>
-            <li>Me gusta el mundo de la computación 💻</li>
-            <li>Habitual oyente de tus llamadas con clientes 🎧📞</li>
-            <li>Frecuencia interceptada: 11.00 MHz (las manecillas te guiaron) 📡</li>
-          </ul>
-        </div>
-        <div class="k-in" style="--d:0.32s; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); border-radius:16px; padding:12px; font-size:0.79rem; color:var(--sand);">
-          <strong style="color:var(--beige); display:block; margin-bottom:4px;">❌ Descartado:</strong>
-          Estoy recibido/a • Estudio Ing. Industrial • Bajo a comer con vos • Tengo iPhone • Entré en junio • Soy mujer • Nos sentamos en ≠ mesa • Mi nombre empieza con "P".
-        </div>
-      </div>
-
-      <!-- FINAL SLIDE 3: PLOT TWIST CON REFLECTOR PROGRESIVO -->
-      <div class="story-slide" data-final-slide="2" style="align-items:center; text-align:center;">
-        <div class="chip chip-pink k-in" style="--d:0.05s; background:rgba(239,68,68,0.22); border-color:#EF4444; color:#FCA5A5;">💡 EL PLOT TWIST</div>
-        <h2 class="k-in" style="--d:0.12s; font-size:1.48rem; font-weight:900; color:var(--beige);">
-          Sobre la alerta del lunes...
-        </h2>
-
-        <div class="spotlight-stage k-in" style="--d:0.2s;">
-          <div id="spotlight-beam" class="spotlight-beam"></div>
-
-          <div id="spotlight-false-wrap" class="spotlight-false-wrap">
-            <div style="font-size:0.76rem; color:var(--sand); margin-bottom:6px;">Papelito #1:</div>
-            <div class="false-text-line">No estudio Ingeniería</div>
-          </div>
-
-          <div id="spotlight-true-box" class="spotlight-true-box hidden">
-            <div style="font-family:var(--font-display); font-size:1.28rem; font-weight:900; line-height:1.2;">
-              SÍ ESTUDIO UNA INGENIERÍA 🎓
-            </div>
-            <p style="font-size:0.82rem; margin-top:7px; opacity:0.95;">
-              Ahora sí, expediente 100% actualizado
-            </p>
-          </div>
-        </div>
-
-        <button class="btn btn-ghost" style="padding:8px 14px; font-size:0.8rem;" onclick="FinalWrapped.runSpotlight()">
-          🔄 Repetir efecto
-        </button>
-      </div>
-
-      <!-- FINAL SLIDE 4: ÚLTIMA PISTA -->
-      <div class="story-slide" data-final-slide="3" style="align-items:center; text-align:center; gap:16px;">
-        <div class="chip chip-gold k-in" style="--d:0.05s;">🔥 ÚLTIMA PISTA</div>
-        <h2 class="k-in" style="--d:0.14s; font-size:1.72rem; font-weight:900; color:var(--beige);">
-          Si con esta no la sacás...
-        </h2>
-        <div class="k-in" style="--d:0.26s; width:100%; background:linear-gradient(135deg, var(--pink), #C81E68); padding:28px 20px; border-radius:22px; text-align:center; box-shadow:0 16px 42px var(--pink-glow);">
-          <div style="font-size:2.6rem; margin-bottom:10px; line-height:1;">🚀</div>
-          <div style="font-family:var(--font-display); font-size:1.34rem; font-weight:900; color:#fff; line-height:1.25;">
-            Arranqué a trabajar en SIRO hace poco
-          </div>
-        </div>
-      </div>
-
-      <!-- FINAL SLIDE 5: APUESTA FINAL + CHIPS + TICKET PNG -->
-      <div class="story-slide" data-final-slide="4">
-        <div class="chip chip-pink k-in" style="--d:0.05s; align-self:flex-start;">🎯 HACÉ TU APUESTA</div>
-        <h2 class="k-in" style="--d:0.12s; font-size:1.52rem; font-weight:900; color:var(--beige);">
-          ¿Quién es tu TAI?
-        </h2>
-
-        <div id="bet-form" class="k-in" style="--d:0.22s; display:flex; flex-direction:column; gap:10px;">
-          <div id="bet-quick-chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-          <input id="bet-input" type="text" placeholder="Escribí el nombre acá..."
-            style="width:100%; padding:14px 16px; border-radius:14px; border:2px solid rgba(255,92,147,0.45); background:#0F0F14; color:var(--beige); font-size:1rem; outline:none;" />
-          <button class="btn btn-primary" onclick="FinalWrapped.submitBet()">Registrar sospechoso</button>
-        </div>
-
-        <div id="bet-ticket-wrap" class="hidden">
-          <div class="holo-ticket">
-            <div style="font-size:0.72rem; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; opacity:0.75;">
-              TICKET OFICIAL • TAI 2026
-            </div>
-            <div id="ticket-name" style="font-family:var(--font-display); font-size:1.78rem; font-weight:900; margin:6px 0 4px;"></div>
-            <div id="ticket-time" style="font-size:0.75rem; opacity:0.75; margin-bottom:12px;"></div>
-            <div style="font-size:0.88rem; font-weight:700; border-top:1px solid rgba(0,0,0,0.18); padding-top:12px;">
-              Sospechoso registrado. Levantá la vista y fijate quién se está riendo nervioso...
-            </div>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
-            <button class="btn btn-beige" style="width:100%;" onclick="FinalWrapped.downloadTicketPNG()">📸 Descargar Ticket de Detective (.png)</button>
-            <button class="btn btn-ghost" style="width:100%;" onclick="FinalWrapped.close()">Volver al Menú</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="stories-nav">
-      <button id="final-prev-btn" class="btn btn-ghost" onclick="FinalWrapped.prev()">← Anterior</button>
-      <button id="final-next-btn" class="btn btn-beige" onclick="FinalWrapped.next()">Siguiente →</button>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       MODAL CONTENEDOR (EXPEDIENTE, CHAT & MINIJUEGOS)
-       ========================================================= -->
-  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h3 id="modal-title" style="font-size:1.06rem; font-weight:800; color:var(--beige);">Título</h3>
-        <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">✕</button>
-      </div>
-      <div id="modal-body"></div>
-    </div>
-  </div>
-
-  <script>
-    /* =========================================================
-       TELEMETRÍA WEBHOOK OPCIONAL (DISCORD)
-       ========================================================= */
-    const WEBHOOK_URL = "/api/notify";
 
-    function notifyWebhook(evento, detalle) {
-      if (!WEBHOOK_URL) return;
+    function vibrate(pattern) {
       try {
-        fetch(WEBHOOK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: `🔔 **TAI 2026 — ${evento}**\n${detalle}` })
-        }).catch(() => {});
+        if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
       } catch (e) {}
     }
 
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
     /* =========================================================
-       CONFIGURACIÓN, DJB2 HASH & PERSISTENCIA
+       CIELO DINÁMICO & SNACKS FLOTANTES (EASTER EGG)
        ========================================================= */
-    const AUDIO_FILES = {
-      intro: 'audio/intro.mp3',
-      hub:   'audio/hub.mp3',
-      final: 'audio/final.mp3'
-    };
+    function updateSkyTheme() {
+      const h = getArgentinaDateObj().getHours();
+      const sky = (h >= 6 && h <= 11) ? 'morning' : (h >= 12 && h <= 19 ? 'afternoon' : 'night');
+      document.body.setAttribute('data-sky', sky);
+    }
 
-    const STORAGE_KEY = 'tai_agos_2026_v5';
-    const TARGET_EVENT_ISO = '2026-12-23T13:00:00-03:00';
-    const M5_UNLOCK_ISO    = '2026-12-23T11:00:00-03:00';
-    const EXPECTED_GIFT_HASH = 193452479;
-
-    const INITIAL_SUSPECT_NAMES = [
-      'Pame', 'Vicki', 'Juan', 'Seba',
-      'Matias', 'Santi', 'Augus', 'Valen',
-      'Joaco', 'Jere', 'Mica', 'Agus',
-      'Abril', 'Anto', 'Mili', 'Abru',
-      'Facu'
-    ];
-
-    const CHAT_QUESTIONS = [
-      { id: 'q1', q: '¿Ya nos cruzamos hoy en la oficina?', a: 'Puede ser... o quizás pasé cerca y ni te diste cuenta.' },
-      { id: 'q2', q: '¿Te costó mucho armar esto sin pisarte?', a: 'Más de lo que parece. Mantener cara de póker es todo un deporte.' },
-      { id: 'q3', q: '¿Alguien más de la oficina sabe quién sos?', a: 'Secreto de sumario. Cuanta menos gente sepa, menos riesgo de filtraciones.' },
-      { id: 'q4', q: '¿Me viste reaccionar a alguno de los papelitos?', a: 'Digamos que tengo buena vista periférica en la oficina.' },
-      { id: 'q5', q: '¿Voy bien encaminada o estoy perdidísima?', a: 'Te diría que mires bien tu Muro de Sospechosos... pero no te confíes del todo.' },
-      { id: 'q6', q: '¿El regalo tiene algo que ver con mi lista?', a: 'Leí cada renglón de esa hoja con atención quirúrgica.' }
-    ];
-
-    function djb2Hash(str) {
-      let h = 5381;
-      for (let i = 0; i < str.length; i++) {
-        h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+    function initStarsAndSnacks() {
+      const starsEl = document.getElementById('sky-stars');
+      for (let i = 0; i < 38; i++) {
+        const s = document.createElement('div');
+        s.className = 'star-dot';
+        s.style.left = (Math.random() * 98) + '%';
+        s.style.top = (Math.random() * 65) + '%';
+        s.style.setProperty('--tw', (2.2 + Math.random() * 3.5) + 's');
+        starsEl.appendChild(s);
       }
-      return h;
+
+      const snacks = ['🥨', '🌮', '🍟', '🥜'];
+      const layer = document.getElementById('floating-snacks-layer');
+      const edgePositions = [
+        { left: 2, top: 14 }, { left: 86, top: 18 },
+        { left: 3, top: 36 }, { left: 87, top: 40 },
+        { left: 2, top: 58 }, { left: 86, top: 62 },
+        { left: 4, top: 78 }, { left: 85, top: 82 }
+      ];
+      edgePositions.forEach((pos, i) => {
+        const sp = document.createElement('span');
+        sp.className = 'float-snack';
+        sp.textContent = snacks[i % snacks.length];
+        sp.style.left = pos.left + '%';
+        sp.style.top = pos.top + '%';
+        sp.style.setProperty('--dur', (9 + Math.random() * 6) + 's');
+        sp.style.animationDelay = (-Math.random() * 6) + 's';
+        sp.addEventListener('click', handleSnackEasterEgg);
+        layer.appendChild(sp);
+      });
     }
 
-    function buildDefaultSuspects() {
-      return INITIAL_SUSPECT_NAMES.map(name => ({ name, status: 'active', note: '' }));
+    function handleSnackEasterEgg(e) {
+      const target = e && e.currentTarget;
+      if (target) {
+        target.classList.add('tapped');
+        setTimeout(() => target.classList.remove('tapped'), 240);
+      }
+      snackTapCount++;
+      AudioManager.tap();
+      vibrate(20);
+      if (snackTapCount >= 3) {
+        snackTapCount = 0;
+        vibrate([30, 40, 30]);
+        AudioManager.good();
+        showToast('Confirmado que tenés hambre, andá a buscar algo salado 🥨');
+        const snacks = ['🥨', '🌮', '🍟', '🥜'];
+        for (let i = 0; i < 22; i++) {
+          const el = document.createElement('div');
+          el.className = 'snack-burst-item';
+          el.textContent = snacks[i % snacks.length];
+          el.style.left = (Math.random() * 92 + 4) + 'vw';
+          el.style.animationDelay = (Math.random() * 0.45) + 's';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 2700);
+        }
+      }
     }
 
-    const DEFAULT_STATE = {
-      introSeen: false,
-      weekendMode: 'manija',
-      completedMissions: [],
-      m5DialDone: false,
-      finalUnlocked: false,
-      finalGuess: '',
-      finalGuessTime: '',
-      lastNotifDate: '',
-      suspects: buildDefaultSuspects(),
-      chatHistory: [],
-      lastChatDate: ''
-    };
+    /* =========================================================
+       MOTOR HÍBRIDO DE AUDIO (3 MP3 + WEB AUDIO + VISUALIZADOR)
+       ========================================================= */
+    const AudioManager = (() => {
+      let ctx = null;
+      let currentScene = null;
+      let htmlAudio = null;
+      let analyser = null;
+      let dataArr = null;
+      let synthInterval = null;
+      let synthStep = 0;
+      let sirenNodes = null;
+      let fadeInterval = null;
+      let eqRaf = null;
 
-    const DAILY_NOTIFICATIONS = {
-      '2026-12-17': { icon: '🌊', text: 'Como las olas del mar, las pistas van y vienen... atrapá la primera antes de que baje la marea.' },
-      '2026-12-18': { icon: '🌊', text: 'Como las olas del mar, las pistas van y vienen... hoy llegó una nueva a la orilla.' },
-      '2026-12-19': { icon: '🧭', text: 'Dato filosófico de sábado: a veces la respuesta está mucho más cerca de lo que uno busca.' },
-      '2026-12-20': { icon: '⏳', text: 'Domingo de calma antes de la tormenta. Se acerca el día y tu tablero ya va tomando forma.' },
-      '2026-12-21': { icon: '🔒', text: 'No confíes tanto en tu TAI...' },
-      '2026-12-22': { icon: '📡', text: 'Se estiró 24hs el misterio... pero hoy interceptamos una frecuencia muy cerca tuyo.' },
-      '2026-12-23': { icon: '🌅', text: 'Llegó el día. Hoy la marea trae la última pieza para cerrar el expediente.' }
-    };
-    const POST_EVENT_NOTIFICATION = { icon: '✨', text: 'Todas las cartas están sobre la mesa. ¿Ya sabés quién fue tu TAI?' };
-    let dailyNotifTimer = null;
-    let logoTaps = 0;
-    let logoTimer = null;
-    let snackTapCount = 0;
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { ...DEFAULT_STATE, suspects: buildDefaultSuspects() };
-        const parsed = JSON.parse(raw);
-        return {
-          ...DEFAULT_STATE,
-          ...parsed,
-          suspects: Array.isArray(parsed.suspects) && parsed.suspects.length === INITIAL_SUSPECT_NAMES.length
-            ? parsed.suspects
-            : buildDefaultSuspects()
+      function unlockContext() { ensureCtx(); }
+
+      function playTone(freq, dur, type = 'sine', vol = 0.06, delay = 0) {
+        if (!soundEnabled) return;
+        const c = ensureCtx();
+        if (!c) return;
+        try {
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      function resetEqBars() {
+        document.querySelectorAll('.eq-bar').forEach(b => { b.style.height = '3px'; });
+        document.querySelectorAll('.live-eq-bar').forEach(b => { b.style.height = '3px'; });
+      }
+
+      function startEqVisualizer(useRealAnalyser) {
+        if (eqRaf) cancelAnimationFrame(eqRaf);
+        const loop = (t) => {
+          if (!soundEnabled || !currentScene) {
+            resetEqBars();
+            eqRaf = null;
+            return;
+          }
+          const smallBars = document.querySelectorAll('.eq-bar');
+          const hubBars = document.querySelectorAll('.live-eq-bar');
+
+          if (useRealAnalyser && analyser && dataArr) {
+            analyser.getByteFrequencyData(dataArr);
+            smallBars.forEach((b, i) => {
+              const v = dataArr[(i * 3) % dataArr.length] || 0;
+              b.style.height = Math.max(3, Math.round((v / 255) * 18)) + 'px';
+            });
+            hubBars.forEach((b, i) => {
+              const v = dataArr[(i * 2) % dataArr.length] || 0;
+              b.style.height = Math.max(3, Math.round((v / 255) * 20)) + 'px';
+            });
+          } else {
+            const phase = t * 0.006;
+            smallBars.forEach((b, i) => {
+              const wave = 0.5 + 0.5 * Math.sin(phase + i * 1.15);
+              b.style.height = Math.max(3, Math.round(3 + wave * 14)) + 'px';
+            });
+            hubBars.forEach((b, i) => {
+              const wave = 0.5 + 0.5 * Math.sin(phase * 1.15 + i * 0.65) * Math.cos(phase * 0.4 + i);
+              b.style.height = Math.max(3, Math.round(3 + wave * 17)) + 'px';
+            });
+          }
+          eqRaf = requestAnimationFrame(loop);
         };
-      } catch (e) {
-        return { ...DEFAULT_STATE, suspects: buildDefaultSuspects() };
+        eqRaf = requestAnimationFrame(loop);
+      }
+
+      function stopMusic() {
+        if (fadeInterval) { clearInterval(fadeInterval); fadeInterval = null; }
+        if (synthInterval) { clearInterval(synthInterval); synthInterval = null; }
+        if (htmlAudio) {
+          try { htmlAudio.pause(); htmlAudio.currentTime = 0; } catch (e) {}
+          htmlAudio = null;
+        }
+        analyser = null;
+        dataArr = null;
+        currentScene = null;
+        if (eqRaf) { cancelAnimationFrame(eqRaf); eqRaf = null; }
+        resetEqBars();
+      }
+
+      function startSynthScene(sceneName) {
+        if (synthInterval) clearInterval(synthInterval);
+        synthStep = 0;
+        const patterns = {
+          intro: { bpmMs: 260, notes: [329.63, 392.00, 493.88, 523.25, 440.00, 392.00, 329.63, 293.66], bass: [130.81, 130.81, 146.83, 146.83, 164.81, 164.81, 146.83, 130.81], type: 'triangle', vol: 0.045 },
+          hub:   { bpmMs: 420, notes: [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 349.23, 329.63], bass: [130.81, 130.81, 174.61, 174.61, 196.00, 196.00, 174.61, 130.81], type: 'sine', vol: 0.036 },
+          final: { bpmMs: 340, notes: [293.66, 369.99, 440.00, 587.33, 554.37, 440.00, 369.99, 493.88], bass: [146.83, 146.83, 110.00, 110.00, 123.47, 123.47, 98.00, 110.00], type: 'triangle', vol: 0.045 }
+        };
+        const p = patterns[sceneName] || patterns.hub;
+        const tick = () => {
+          if (!soundEnabled || currentScene !== sceneName) return;
+          const idx = synthStep % p.notes.length;
+          playTone(p.notes[idx], p.bpmMs / 900, p.type, p.vol);
+          if (synthStep % 2 === 0) playTone(p.bass[idx], (p.bpmMs * 1.8) / 1000, 'sine', p.vol * 0.7);
+          synthStep++;
+        };
+        tick();
+        synthInterval = setInterval(tick, p.bpmMs);
+        startEqVisualizer(false);
+      }
+
+      function playScene(sceneName) {
+        if (!soundEnabled) { stopMusic(); return; }
+        if (currentScene === sceneName && (htmlAudio || synthInterval)) return;
+        stopMusic();
+        currentScene = sceneName;
+        const src = AUDIO_FILES[sceneName];
+        if (!src) { startSynthScene(sceneName); return; }
+
+        let fellBack = false;
+        const fallback = () => {
+          if (fellBack || currentScene !== sceneName || !soundEnabled) return;
+          fellBack = true;
+          htmlAudio = null;
+          analyser = null;
+          dataArr = null;
+          startSynthScene(sceneName);
+        };
+
+        try {
+          const audio = new Audio(src);
+          audio.loop = true;
+          audio.volume = 0.45;
+          audio.crossOrigin = 'anonymous';
+          htmlAudio = audio;
+          audio.addEventListener('error', fallback, { once: true });
+
+          const c = ensureCtx();
+          let usingAnalyser = false;
+          if (c) {
+            try {
+              const source = c.createMediaElementSource(audio);
+              analyser = c.createAnalyser();
+              analyser.fftSize = 64;
+              dataArr = new Uint8Array(analyser.frequencyBinCount);
+              source.connect(analyser);
+              analyser.connect(c.destination);
+              usingAnalyser = true;
+            } catch (e) { usingAnalyser = false; }
+          }
+
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+              if (currentScene === sceneName && soundEnabled) startEqVisualizer(usingAnalyser);
+            }).catch(fallback);
+          } else {
+            startEqVisualizer(usingAnalyser);
+          }
+        } catch (e) { fallback(); }
+      }
+
+      function startSiren() {
+        stopSiren();
+        if (!soundEnabled) return;
+        const c = ensureCtx();
+        if (!c) return;
+        try {
+          const osc = c.createOscillator();
+          const lfo = c.createOscillator();
+          const lfoGain = c.createGain();
+          const masterGain = c.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(660, c.currentTime);
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(2.6, c.currentTime);
+          lfoGain.gain.setValueAtTime(220, c.currentTime);
+          masterGain.gain.setValueAtTime(0.001, c.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.075, c.currentTime + 0.12);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          osc.connect(masterGain);
+          masterGain.connect(c.destination);
+          osc.start();
+          lfo.start();
+          sirenNodes = { osc, lfo, masterGain };
+        } catch (e) {}
+      }
+
+      function stopSiren() {
+        if (!sirenNodes) return;
+        try {
+          const c = ensureCtx();
+          if (c) sirenNodes.masterGain.gain.setTargetAtTime(0.0001, c.currentTime, 0.05);
+          setTimeout(() => {
+            try { sirenNodes.osc.stop(); sirenNodes.lfo.stop(); } catch (e) {}
+            sirenNodes = null;
+          }, 120);
+        } catch (e) { sirenNodes = null; }
+      }
+
+      return {
+        unlockContext,
+        playScene,
+        stopMusic,
+        startSiren,
+        stopSiren,
+        tap: () => playTone(520, 0.07, 'sine', 0.045),
+        tick: () => playTone(420, 0.09, 'triangle', 0.06),
+        good: () => {
+          playTone(523.25, 0.12, 'triangle', 0.06, 0);
+          playTone(659.25, 0.14, 'triangle', 0.06, 0.09);
+          playTone(783.99, 0.22, 'triangle', 0.06, 0.18);
+        },
+        bad: () => {
+          playTone(220, 0.16, 'sawtooth', 0.045, 0);
+          playTone(170, 0.2, 'sawtooth', 0.045, 0.12);
+        },
+        notifChime: () => {
+          playTone(783.99, 0.14, 'sine', 0.05, 0);
+          playTone(1046.5, 0.24, 'sine', 0.05, 0.1);
+        },
+        fanfare: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            playTone(f, 0.28, 'triangle', 0.065, idx * 0.1);
+          });
+        }
+      };
+    })();
+
+    /* =========================================================
+       CONFETI EN CANVAS PROPIO
+       ========================================================= */
+    const confettiParticles = [];
+    let confettiRaf = null;
+
+    function launchConfetti(count = 70) {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#FF5C93', '#F472B6', '#F5EFE6', '#FBBF24', '#2DD4BF'];
+
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * 140,
+          w: 6 + Math.random() * 6,
+          h: 8 + Math.random() * 7,
+          vx: (Math.random() - 0.5) * 4.2,
+          vy: 2.8 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[i % colors.length],
+          alpha: 1
+        });
+      }
+
+      if (!confettiRaf) {
+        const ctx = canvas.getContext('2d');
+        const step = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (let i = confettiParticles.length - 1; i >= 0; i--) {
+            const p = confettiParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y > canvas.height * 0.78) p.alpha -= 0.025;
+            if (p.y > canvas.height + 20 || p.alpha <= 0) {
+              confettiParticles.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          if (confettiParticles.length > 0) {
+            confettiRaf = requestAnimationFrame(step);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiRaf = null;
+          }
+        };
+        confettiRaf = requestAnimationFrame(step);
       }
     }
 
-    let state = loadState();
-    let simulatedDateISO = null;
-    let soundEnabled = false;
-    let regaloMode = new URLSearchParams(window.location.search).get('regalo') === '1';
-    let initSlideIdx = 0;
-    let countdownTimer = null;
-    let activeCleanup = null;
-    let currentGameAutoComplete = null;
-    let suspectsFilter = 'all';
-    let editingNoteName = null;
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    /* =========================================================
+       CONTROLES DE AUDIO & PRE-AUDIO GATE
+       ========================================================= */
+    function getActiveSceneName() {
+      if (!document.getElementById('view-wrapped-initial').classList.contains('hidden')) return 'intro';
+      if (!document.getElementById('view-wrapped-final').classList.contains('hidden')) return 'final';
+      if (!document.getElementById('view-hub').classList.contains('hidden')) return 'hub';
+      return null;
     }
 
-    function getNow() {
-      return simulatedDateISO ? new Date(simulatedDateISO) : new Date();
+    function syncSoundUI() {
+      document.querySelectorAll('.js-sound-icon').forEach(el => {
+        el.textContent = soundEnabled ? '🔊' : '🔇';
+      });
+      document.querySelectorAll('.js-audio-pill').forEach(btn => {
+        btn.classList.toggle('playing', soundEnabled);
+      });
+      const liveEq = document.getElementById('hub-live-eq');
+      if (liveEq) liveEq.classList.toggle('hidden', !soundEnabled);
     }
 
-    function getArgentinaDateObj() {
-      const now = getNow();
-      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-      return new Date(utcMs - 3 * 3600000);
+    function toggleSound() {
+      AudioManager.unlockContext();
+      soundEnabled = !soundEnabled;
+      syncSoundUI();
+      if (soundEnabled) {
+        const scene = getActiveSceneName() || 'hub';
+        AudioManager.playScene(scene);
+        showToast('🔊 Audio activado');
+      } else {
+        AudioManager.stopMusic();
+        AudioManager.stopSiren();
+        showToast('🔇 Modo silencio activado');
+      }
     }
 
-    function getArgentinaDayKey() {
-      const d = getArgentinaDateObj();
-      return
+    function openPreAudioGate() {
+      closeModal();
+      closeSuspectsView();
+      AudioManager.stopMusic();
+      document.getElementById('view-wrapped-initial').classList.add('hidden');
+      document.getElementById('view-wrapped-final').classList.add('hidden');
+      document.getElementById('view-hub').classList.add('hidden');
+      document.getElementById('view-audio-gate').classList.remove('hidden');
     }
+
+    function chooseAudioGate(enableAudio) {
+      AudioManager.unlockContext();
+      soundEnabled = Boolean(enableAudio);
+      syncSoundUI();
+      document.getElementById('view-audio-gate').classList.add('hidden');
+      notifyWebhook('Ingreso a la App', `Agos entró en modo ${soundEnabled ? '🎧 Con sonido' : '🏢 Silencio (oficina)'}.`);
+
+      if (regaloMode) {
+        goToHub();
+        setTimeout(() => openMission('m5'), 260);
+      } else if (!state.introSeen) {
+        openInitialWrapped();
+      } else {
+        goToHub();
+      }
+    }
+
+    /* =========================================================
+       NOTIFICACIONES DIARIAS ESTILO SISTEMA
+       ========================================================= */
+    function hideDailyNotification() {
+      const el = document.getElementById('fake-sys-notif');
+      if (el) el.classList.remove('show');
+      if (dailyNotifTimer) { clearTimeout(dailyNotifTimer); dailyNotifTimer = null; }
+    }
+
+    function showDailyNotification(force = false) {
+      const key = getArgentinaDayKey();
+      if (!force && state.lastNotifDate === key) return;
+
+      let msg = DAILY_NOTIFICATIONS[key];
+      if (!msg) {
+        msg = key > '2026-12-23' ? POST_EVENT_NOTIFICATION : DAILY_NOTIFICATIONS['2026-12-17'];
+      }
+
+      document.getElementById('daily-notif-icon').textContent = msg.icon;
+      document.getElementById('daily-notif-text').textContent = msg.text;
+
+      const el = document.getElementById('fake-sys-notif');
+      el.classList.add('show');
+      AudioManager.notifChime();
+      vibrate(30);
+
+      if (!force) {
+        state.lastNotifDate = key;
+        saveState();
+      }
+
+      if (dailyNotifTimer) clearTimeout(dailyNotifTimer);
+      dailyNotifTimer = setTimeout(hideDailyNotification, 6200);
+    }
+
+    /* =========================================================
+       VISTA 1: TAI WRAPPED INICIAL (5 SLIDES)
+       ========================================================= */
+    function openInitialWrapped() {
+      closeModal();
+      closeSuspectsView();
+      document.getElementById('view-audio-gate').classList.add('hidden');
+      document.getElementById('view-hub').classList.add('hidden');
+      document.getElementById('view-wrapped-final').classList.add('hidden');
+      document.getElementById('view-wrapped-initial').classList.remove('hidden');
+
+      initSlideIdx = 0;
+      const prog = document.getElementById('init-progress');
+      prog.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'progress-seg';
+        seg.innerHTML = '<div class="progress-fill"></div>';
+        prog.appendChild(seg);
+      }
+
+      renderInitSlide();
+      if (soundEnabled) AudioManager.playScene('intro');
+    }
+
+    function animateCountUps(container) {
+      if (!container) return;
+      container.querySelectorAll('[data-countup]').forEach(el => {
+        const target = parseInt(el.getAttribute('data-countup'), 10) || 0;
+        const suffix = el.getAttribute('data-suffix') || '';
+        const duration = 680;
+        const start = performance.now();
+        const frame = (now) => {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(eased * target) + suffix;
+          if (progress < 1) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      });
+    }
+
+    function renderInitSlide() {
+      const slides = document.querySelectorAll('[data-init-slide]');
+      const segs = document.querySelectorAll('#init-progress .progress-seg');
+
+      slides.forEach((s, i) => {
+        const isActive = i === initSlideIdx;
+        s.classList.toggle('active', isActive);
+        if (isActive && i === 1) animateCountUps(s);
+      });
+
+      segs.forEach((seg, i) => {
+        seg.classList.toggle('done', i < initSlideIdx);
+        seg.classList.toggle('active', i === initSlideIdx);
+      });
+
+      document.getElementById('init-slide-counter').textContent = `${initSlideIdx + 1} / 5`;
+      document.getElementById('init-prev-btn').style.visibility = initSlideIdx === 0 ? 'hidden' : 'visible';
+      document.getElementById('init-next-btn').textContent = initSlideIdx === 4 ? 'Ir al Menú →' : 'Siguiente →';
+    }
+
+    function prevInitSlide() {
+      if (initSlideIdx > 0) { AudioManager.tap(); initSlideIdx--; renderInitSlide(); }
+    }
+
+    function nextInitSlide() {
+      AudioManager.tap();
+      if (initSlideIdx < 4) { initSlideIdx++; renderInitSlide(); }
+      else { chooseWeekendAndEnter(state.weekendMode || 'manija'); }
+    }
+
+    function flipStoryCard(el) {
+      el.classList.toggle('flipped');
+      AudioManager.tap();
+      vibrate(15);
+    }
+
+    function revealQ3Card(el) {
+      if (el.dataset.revealed === '1') return;
+      el.dataset.revealed = '1';
+      const isTrue = el.getAttribute('data-q3') === 'true';
+      el.classList.add(isTrue ? 'revealed-true' : 'revealed-false');
+      const badge = el.querySelector('.q3-badge');
+      if (badge) {
+        badge.className = 'q3-badge chip ' + (isTrue ? 'chip-green' : 'chip-pink');
+        badge.textContent = isTrue ? '✅ VERDADERA' : '❌ FALSA';
+      }
+      isTrue ? AudioManager.good() : AudioManager.tap();
+      vibrate(20);
+      checkAllQ3Revealed();
+    }
+
+    function revealAllQ3() {
+      document.querySelectorAll('.q3-card').forEach((card, idx) => {
+        setTimeout(() => revealQ3Card(card), idx * 140);
+      });
+    }
+
+    function checkAllQ3Revealed() {
+      const cards = Array.from(document.querySelectorAll('.q3-card'));
+      if (cards.every(c => c.dataset.revealed === '1')) {
+        const btn = document.getElementById('q3-reveal-all-btn');
+        const summary = document.getElementById('q3-summary-badge');
+        if (btn) btn.classList.add('hidden');
+        if (summary) summary.classList.remove('hidden');
+      }
+    }
+
+    function chooseWeekendAndEnter(mode) {
+      state.weekendMode = mode === 'oficina' ? 'oficina' : 'manija';
+      state.introSeen = true;
+      saveState();
+      AudioManager.good();
+      notifyWebhook('Modalidad Elegida', `Agos eligió **${state.weekendMode === 'manija' ? 'Modo Manija (Sáb y Dom)' : 'Modo Oficina (Todo Lunes)'}**.`);
+      goToHub();
+    }
+
+    /* =========================================================
+       CONFIGURACIÓN DE MISIONES & HUB PRINCIPAL
+       ========================================================= */
+    function getMissionsConfig() {
+      const isOficina = state.weekendMode === 'oficina';
+      return [
+        {
+          id: 'm1',
+          dayLabel: 'Vie 18/12',
+          icon: '🥨',
+          title: 'Misión 1 • Lluvia Salada',
+          unlockISO: '2026-12-17T09:00:00-03:00',
+          clue: 'Cumplo años en pleno invierno y soy de Leo ♌❄️'
+        },
+        {
+          id: 'm2',
+          dayLabel: isOficina ? 'Lun 21/12' : 'Sáb 19/12',
+          icon: '🏖️',
+          title: 'Misión 2 • Memotest Playero',
+          unlockISO: isOficina ? '2026-12-21T09:00:00-03:00' : '2026-12-19T09:00:00-03:00',
+          clue: 'Gemini y yo nos tomamos el atrevimiento de meterle horas para que quede bonito, pero como verás me gusta el mundo de la computación 💻'
+        },
+        {
+          id: 'm3',
+          dayLabel: isOficina ? 'Lun 21/12' : 'Dom 20/12',
+          icon: '🐚',
+          title: 'Misión 3 • Raspadita en la Arena',
+          unlockISO: isOficina ? '2026-12-21T09:00:00-03:00' : '2026-12-20T09:00:00-03:00',
+          clue: 'No compartimos tantas charlas mano a mano, pero soy habitual oyente de tus llamadas con clientes 🎧📞'
+        },
+        {
+          id: 'm4',
+          dayLabel: 'Lun 21/12',
+          icon: '🚨',
+          title: 'Misión 4 • El Ahorcado Secreto',
+          unlockISO: '2026-12-21T09:00:00-03:00',
+          clue: '⚠️ Confesión registrada: una de las pistas que te di al principio era falsa. Tuve que mentirte porque pensé que ya sospechabas...'
+        },
+        {
+          id: 'm_radio',
+          dayLabel: 'Mar 22/12',
+          icon: '📡',
+          title: 'Misión 5 • Frecuencia Interceptada',
+          unlockISO: '2026-12-22T09:00:00-03:00',
+          clue: '📡 Señal detectada (11.00 MHz). Tiene cara pero no habla, camina en círculos sin pies y es quien siempre te apura. Solo dos veces al día sus manos se encuentran arriba de todo, dejá que la frecuencia te guíe. Nos vemos mañana...'
+        },
+        {
+          id: 'm5',
+          dayLabel: 'Mié 23/12 • 11:00',
+          icon: '🔐',
+          title: 'Misión Final • La Caja Fuerte',
+          desc: 'Ganate el código digital y combinalo con las 3 letras que vienen en tu regalo para destrabar el TAI Wrapped Final.',
+          unlockISO: M5_UNLOCK_ISO,
+          clue: '🎁 Caja Fuerte abierta. Tocá para volver a ver el TAI Wrapped Final.'
+        }
+      ];
+    }
+
+    function formatRemainingShort(ms) {
+      if (ms <= 0) return '¡Disponible!';
+      const totalSec = Math.floor(ms / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (d > 0) return `Faltan ${d}d ${h}h ${m}m`;
+      return `Faltan ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    }
+
+    function goToHub() {
+      closeModal();
+      closeSuspectsView();
+      document.getElementById('view-audio-gate').classList.add('hidden');
+      document.getElementById('view-wrapped-initial').classList.add('hidden');
+      document.getElementById('view-wrapped-final').classList.add('hidden');
+      document.getElementById('view-hub').classList.remove('hidden');
+
+      updateSkyTheme();
+      renderHub();
+      updateCountdowns();
+      updateHubSuspectsBadge();
+      if (soundEnabled) AudioManager.playScene('hub');
+
+      setTimeout(() => {
+        if (!document.getElementById('view-hub').classList.contains('hidden')) {
+          showDailyNotification(false);
+        }
+      }, 650);
+    }
+
+    function toggleWeekendModeFromHub() {
+      state.weekendMode = state.weekendMode === 'manija' ? 'oficina' : 'manija';
+      saveState();
+      AudioManager.tap();
+      renderHub();
+      showToast(state.weekendMode === 'manija' ? '🏖️ Modo Manija activado' : '💻 Modo Oficina activado');
+    }
+
+    function renderHub() {
+      const modeLbl = document.getElementById('hub-mode-label');
+      if (modeLbl) {
+        modeLbl.textContent = state.weekendMode === 'manija'
+          ? '🏖️ Modo Manija (Sáb y Dom)'
+          : '💻 Modo Oficina (Todo el Lunes)';
+      }
+
+      const regaloBanner = document.getElementById('regalo-banner');
+      if (regaloBanner) regaloBanner.classList.toggle('hidden', !regaloMode);
+
+      const list = document.getElementById('missions-list');
+      const nowMs = getNow().getTime();
+      const missions = getMissionsConfig();
+
+      list.innerHTML = missions.map(m => {
+        const unlockMs = new Date(m.unlockISO).getTime();
+        const isDone = state.completedMissions.includes(m.id) || (m.id === 'm5' && state.finalUnlocked);
+        const isUnlocked = nowMs >= unlockMs || (m.id === 'm5' && regaloMode) || isDone;
+        const cardClass = isDone ? 'completed' : (isUnlocked ? 'unlocked' : 'locked');
+
+        return `
+          <article class="mission-card ${cardClass}">
+            ${!isUnlocked ? `
+              <div class="chain-overlay">
+                <div class="chain-strand c1"></div>
+                <div class="chain-strand c2"></div>
+                <div class="blocked-stamp">BLOQUEADO</div>
+                <div class="blocked-countdown-tag" data-unlock-iso="${m.unlockISO}">${formatRemainingShort(unlockMs - nowMs)}</div>
+              </div>
+            ` : ''}
+
+            <div class="mission-inner-content">
+              <div class="mission-header-row">
+                <span class="chip ${isDone ? 'chip-green' : 'chip-pink'}">${m.dayLabel}</span>
+                ${isDone ? '<span class="chip chip-green">✅ Completada</span>' : (isUnlocked ? '<span class="chip chip-gold">✨ Disponible</span>' : '')}
+              </div>
+
+              <div class="mission-title">
+                <span>${m.icon}</span>
+                <span>${m.title}</span>
+              </div>
+
+              ${m.desc ? `<p style="font-size:0.82rem; color:var(--sand); margin-top:6px;">${m.desc}</p>` : ''}
+
+              ${isDone ? `
+                <div class="clue-box">
+                  <strong style="color:#6EE7B7; display:block; font-size:0.74rem; margin-bottom:3px;">PISTA DESBLOQUEADA:</strong>
+                  ${m.clue}
+                </div>
+                <div style="margin-top:10px; display:flex; gap:8px;">
+                  ${m.id === 'm5'
+                    ? `<button class="btn btn-primary" style="flex:1; padding:10px;" onclick="FinalWrapped.open()">🎁 Ver Wrapped Final</button>`
+                    : `<button class="btn btn-ghost" style="flex:1; padding:9px; font-size:0.8rem;" onclick="openMission('${m.id}')">Jugar de nuevo</button>`
+                  }
+                </div>
+              ` : (isUnlocked ? `
+                <button class="btn btn-primary" style="width:100%; margin-top:12px; padding:11px;" onclick="openMission('${m.id}')">
+                  ${m.id === 'm5' ? 'Abrir Caja Fuerte 🔓' : 'Jugar ahora →'}
+                </button>
+              ` : '')}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function updateCountdowns() {
+      const nowMs = getNow().getTime();
+      const targetMs = new Date(TARGET_EVENT_ISO).getTime();
+      const diff = Math.max(0, targetMs - nowMs);
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      const elD = document.getElementById('cd-d');
+      if (elD) {
+        elD.textContent = String(d).padStart(2, '0');
+        document.getElementById('cd-h').textContent = String(h).padStart(2, '0');
+        document.getElementById('cd-m').textContent = String(m).padStart(2, '0');
+        document.getElementById('cd-s').textContent = String(s).padStart(2, '0');
+      }
+
+      document.querySelectorAll('[data-unlock-iso]').forEach(el => {
+        const uMs = new Date(el.getAttribute('data-unlock-iso')).getTime();
+        if (nowMs >= uMs) renderHub();
+        else el.textContent = formatRemainingShort(uMs - nowMs);
+      });
+    }
+
+    function completeMission(id) {
+      if (!state.completedMissions.includes(id)) {
+        state.completedMissions.push(id);
+        saveState();
+        notifyWebhook('Misión Completada', `Agos completó **${id.toUpperCase()}**.`);
+      }
+      renderHub();
+    }
+
+    /* =========================================================
+       MODALES GENERALES, EXPEDIENTE & CHAT DIARIO
+       ========================================================= */
+    function openModal(title, htmlContent) {
+      if (activeCleanup) {
+        try { activeCleanup(); } catch (e) {}
+        activeCleanup = null;
+      }
+      currentGameAutoComplete = null;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      if (activeCleanup) {
+        try { activeCleanup(); } catch (e) {}
+        activeCleanup = null;
+      }
+      currentGameAutoComplete = null;
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function openExpedienteModal() {
+      AudioManager.tap();
+      const missions = getMissionsConfig();
+      const unlockedClues = missions
+        .filter(m => m.id !== 'm5' && state.completedMissions.includes(m.id))
+        .map(m => `<li>${m.clue}</li>`)
+        .join('');
+
+      openModal('📁 Mi Expediente TAI 2026', `
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:0.84rem;">
+          <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:14px; padding:12px;">
+            <strong style="color:#6EE7B7; display:block; margin-bottom:6px;">✅ Confirmado hasta hoy:</strong>
+            <ul style="margin-left:18px; display:flex; flex-direction:column; gap:4px; color:var(--beige);">
+              <li>Tengo entre 22 y 26 años (inclusive)</li>
+              <li>Tengo de fondo en el celu mi mascota</li>
+              <li>${state.finalUnlocked ? '<s>No estudio Ingeniería</s> → <strong>SÍ estudio una ingeniería 🎓</strong>' : 'No estudio Ingeniería (Papelito #1)'}</li>
+              <li>Uso stickers en mi vaso (Quiz 3)</li>
+              <li>Uso reloj analógico (Quiz 3)</li>
+              ${unlockedClues}
+              ${state.finalUnlocked ? '<li><strong>Última pista:</strong> Arranqué a trabajar en SIRO hace poco 🚀</li>' : ''}
+            </ul>
+          </div>
+
+          <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:12px;">
+            <strong style="color:var(--sand); display:block; margin-bottom:6px;">❌ Descartado:</strong>
+            <p style="color:var(--text-muted); font-size:0.8rem; line-height:1.45;">
+              Estoy recibido/a • Estudio Ing. Industrial • Bajo a comer con vos • Tengo iPhone • Entré en junio • Soy mujer • Nos sentamos en ≠ mesa • Mi nombre empieza con "P".
+            </p>
+          </div>
+
+          <button class="btn btn-beige" style="width:100%;" onclick="closeModal(); openSuspectsView();">
+            🕵️ Ir al Muro de Sospechosos
+          </button>
+        </div>
+      `);
+    }
+
+    function openChatModal() {
+      AudioManager.tap();
+      const todayKey = getArgentinaDayKey();
+      const usedToday = state.lastChatDate === todayKey;
+      const askedIds = new Set(state.chatHistory.map(h => h.id));
+      const available = CHAT_QUESTIONS.filter(q => !askedIds.has(q.id));
+
+      const historyHtml = state.chatHistory.length === 0
+        ? `<div class="chat-bubble tai">Hola Agos 👋 Tenés <strong>1 pregunta por día</strong> para hacerme. Elegí bien.</div>`
+        : state.chatHistory.map(item => `
+            <div class="chat-bubble me">${escapeHtml(item.q)}</div>
+            <div class="chat-bubble tai">${escapeHtml(item.a)}</div>
+          `).join('');
+
+      let controlsHtml = '';
+      if (available.length === 0) {
+        controlsHtml = `<p style="text-align:center; font-size:0.82rem; color:var(--sand);">Ya agotaste todas las preguntas disponibles.</p>`;
+      } else if (usedToday) {
+        controlsHtml = `<div style="text-align:center; padding:10px; border-radius:12px; background:rgba(255,92,147,0.14); border:1px solid rgba(255,92,147,0.35); font-size:0.8rem; color:var(--beige);">⏳ Ya usaste tu pregunta de hoy. Mañana se habilita otra.</div>`;
+      } else {
+        controlsHtml = `
+          <div style="font-size:0.76rem; color:var(--sand); margin-bottom:8px; font-weight:700;">Elegí tu pregunta de hoy:</div>
+          <div>
+            ${available.map(item => `
+              <button class="chat-q-btn" onclick="askTaiQuestion('${item.id}')">${escapeHtml(item.q)}</button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      openModal('💬 Preguntale al TAI', `
+        <div class="chat-feed" id="tai-chat-feed">${historyHtml}</div>
+        <div id="tai-chat-controls">${controlsHtml}</div>
+      `);
+
+      const feed = document.getElementById('tai-chat-feed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    function askTaiQuestion(qId) {
+      const item = CHAT_QUESTIONS.find(q => q.id === qId);
+      if (!item) return;
+      AudioManager.tap();
+
+      const feed = document.getElementById('tai-chat-feed');
+      const controls = document.getElementById('tai-chat-controls');
+      if (!feed || !controls) return;
+
+      controls.innerHTML = `<div style="text-align:center; font-size:0.8rem; color:var(--sand);">Enviando pregunta...</div>`;
+      const meBubble = document.createElement('div');
+      meBubble.className = 'chat-bubble me';
+      meBubble.textContent = item.q;
+      feed.appendChild(meBubble);
+
+      const typing = document.createElement('div');
+      typing.className = 'chat-bubble tai';
+      typing.textContent = 'TAI está escribiendo...';
+      feed.appendChild(typing);
+      feed.scrollTop = feed.scrollHeight;
+
+      setTimeout(() => {
+        typing.textContent = item.a;
+        AudioManager.notifChime();
+        vibrate(25);
+        state.chatHistory.push({ id: item.id, q: item.q, a: item.a });
+        state.lastChatDate = getArgentinaDayKey();
+        saveState();
+        notifyWebhook('Pregunta en Chat', `Agos preguntó: "${item.q}"`);
+        controls.innerHTML = `<div style="text-align:center; padding:10px; border-radius:12px; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); font-size:0.8rem; color:var(--beige);">✅ Pregunta respondida. Volvé mañana por otra.</div>`;
+        feed.scrollTop = feed.scrollHeight;
+      }, 1150);
+    }
+
+    /* =========================================================
+       MURO DE SOSPECHOSOS (FULL-SCREEN NOIR MISTERIO)
+       ========================================================= */
+    function updateHubSuspectsBadge() {
+      const remaining = state.suspects.filter(s => s.status !== 'discarded').length;
+      const badge = document.getElementById('hub-suspects-badge');
+      if (badge) badge.textContent = remaining;
+    }
+
+    function openSuspectsView() {
+      AudioManager.tap();
+      editingNoteName = null;
+      document.getElementById('view-suspects').classList.remove('hidden');
+      renderSuspects();
+    }
+
+    function closeSuspectsView() {
+      editingNoteName = null;
+      document.getElementById('view-suspects').classList.add('hidden');
+      updateHubSuspectsBadge();
+    }
+
+    function setSuspectFilter(f) {
+      suspectsFilter = f;
+      AudioManager.tap();
+      renderSuspects();
+    }
+
+    function toggleSuspectStatus(name, targetStatus) {
+      const s = state.suspects.find(x => x.name === name);
+      if (!s) return;
+      s.status = (s.status === targetStatus) ? 'active' : targetStatus;
+      saveState();
+
+      const etiquetas = {
+        top: '🎯 En la mira',
+        discarded: '❌ Descartado',
+        active: '📌 Volvió a estar en carrera'
+      };
+      notifyWebhook('Muro de Sospechosos 🕵️‍♀️', `**${s.name}** → ${etiquetas[s.status]}`);
+
+      AudioManager.tap();
+      vibrate(18);
+      renderSuspects();
+      updateHubSuspectsBadge();
+    }
+
+    function openSuspectNote(name) {
+      editingNoteName = (editingNoteName === name) ? null : name;
+      AudioManager.tap();
+      renderSuspects();
+    }
+
+    function saveSuspectNote(name) {
+      const input = document.getElementById('suspect-note-input');
+      const s = state.suspects.find(x => x.name === name);
+      if (s && input) {
+        s.note = input.value.trim().slice(0, 60);
+        saveState();
+        if (s.note) notifyWebhook('Nota en el Muro 📝', `**${s.name}**: "${s.note}"`);
+        AudioManager.good();
+      }
+      editingNoteName = null;
+      renderSuspects();
+    }
+
+    function renderSuspects() {
+      const remaining = state.suspects.filter(s => s.status !== 'discarded').length;
+      const topCount = state.suspects.filter(s => s.status === 'top').length;
+      const discCount = state.suspects.filter(s => s.status === 'discarded').length;
+
+      document.getElementById('suspects-live-stat').textContent = `Quedan ${remaining} en carrera`;
+      document.getElementById('suspects-top-stat').textContent = `${topCount} en la mira`;
+
+      const filters = [
+        { id: 'all', label: `Todos (${state.suspects.length})` },
+        { id: 'active', label: `En carrera (${remaining})` },
+        { id: 'top', label: `🎯 En la mira (${topCount})` },
+        { id: 'discarded', label: `❌ Descartados (${discCount})` }
+      ];
+
+      document.getElementById('suspects-filters').innerHTML = filters.map(f => `
+        <button class="filter-pill ${suspectsFilter === f.id ? 'active' : ''}" onclick="setSuspectFilter('${f.id}')">${f.label}</button>
+      `).join('');
+
+      const list = state.suspects.filter(s => {
+        if (suspectsFilter === 'active') return s.status !== 'discarded';
+        if (suspectsFilter === 'top') return s.status === 'top';
+        if (suspectsFilter === 'discarded') return s.status === 'discarded';
+        return true;
+      });
+
+      const grid = document.getElementById('suspects-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:26px; color:var(--sand); font-size:0.86rem;">No hay fichas en este filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(s => {
+        const isEditing = editingNoteName === s.name;
+        const safeName = escapeHtml(s.name);
+        const initial = escapeHtml(s.name.slice(0, 2).toUpperCase());
+        return `
+          <div class="suspect-file status-${s.status}">
+            <span class="suspect-pin">${s.status === 'top' ? '🎯' : '📌'}</span>
+            ${s.status === 'discarded' ? '<div class="discarded-stamp">DESCARTADO</div>' : ''}
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="suspect-avatar">${initial}</div>
+              <div style="font-weight:800; font-size:0.94rem; color:var(--beige);">${safeName}</div>
+            </div>
+
+            ${s.note && !isEditing ? `<div style="font-size:0.72rem; color:var(--sand); background:rgba(255,255,255,0.06); padding:5px 7px; border-radius:8px; word-break:break-word;">📝 ${escapeHtml(s.note)}</div>` : ''}
+
+            ${isEditing ? `
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                <input id="suspect-note-input" type="text" maxlength="60" value="${escapeHtml(s.note)}" placeholder="Ej: usa reloj..."
+                  style="width:100%; padding:6px 8px; border-radius:8px; border:1px solid var(--pink); background:#0D0D14; color:var(--beige); font-size:0.75rem; outline:none;" />
+                <button class="btn btn-primary" style="padding:6px; font-size:0.72rem; border-radius:8px;" onclick="saveSuspectNote('${safeName}')">Guardar nota</button>
+              </div>
+            ` : ''}
+
+            <div class="suspect-actions">
+              <button class="sus-act-btn ${s.status === 'top' ? 'on-top' : ''}" title="Sospechoso" onclick="toggleSuspectStatus('${safeName}','top')">🎯</button>
+              <button class="sus-act-btn ${s.status === 'discarded' ? 'on-disc' : ''}" title="Descartar" onclick="toggleSuspectStatus('${safeName}','discarded')">❌</button>
+              <button class="sus-act-btn" title="Nota" onclick="openSuspectNote('${safeName}')">📝</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================
+       DISPATCHER DE MINIJUEGOS
+       ========================================================= */
+    function openMission(id) {
+      AudioManager.tap();
+      if (id === 'm1') launchM1Snacks();
+      else if (id === 'm2') launchM2Memotest();
+      else if (id === 'm3') launchM3Raspadita();
+      else if (id === 'm4') launchM4Hangman();
+      else if (id === 'm_radio') launchMRadio();
+      else if (id === 'm5') launchM5Safe();
+    }
+
+    /* MISIÓN 1: LLUVIA SALADA + ROMPÉ EL HIELO */
+    function launchM1Snacks() {
+      const targetScore = 10;
+      openModal('🥨 Misión 1 • Lluvia Salada', `
+        <p style="font-size:0.82rem; color:var(--sand); margin-bottom:10px;">
+          Deslizá la bandeja para atrapar <strong>${targetScore} snacks salados</strong> y esquivá los dulces.
+        </p>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.82rem; font-weight:800;">
+          <span style="color:var(--pink-pastel);">Salados: <span id="m1-score">0</span> / ${targetScore}</span>
+          <span style="color:var(--sand);">Deslizá ↔️</span>
+        </div>
+        <div class="game-canvas-wrap">
+          <canvas id="snacks-canvas"></canvas>
+        </div>
+      `);
+
+      const canvas = document.getElementById('snacks-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0;
+      const resize = () => {
+        const r = canvas.parentElement.getBoundingClientRect();
+        W = canvas.width = Math.max(240, Math.floor(r.width));
+        H = canvas.height = Math.max(260, Math.floor(r.height));
+      };
+      resize();
+
+      let score = 0;
+      let trayX = W / 2;
+      const trayW = 78;
+      const items = [];
+      let rafId = null;
+      let lastSpawn = 0;
+      let finished = false;
+      const goodIcons = ['🥨', '🍟', '🌮', '🥜'];
+      const badIcons = ['🍩', '🧁'];
+
+      const showIceBreakStep = () => {
+        if (finished) return;
+        finished = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        AudioManager.good();
+
+        let hits = 0;
+        const needed = 5;
+        const body = document.getElementById('modal-body');
+        body.innerHTML = `
+          <div style="text-align:center; display:flex; flex-direction:column; gap:12px;">
+            <div class="chip chip-aqua" style="align-self:center;">❄️ PISTA CONGELADA</div>
+            <p style="font-size:0.84rem; color:var(--sand);">
+              ¡Atrapaste los snacks! Ahora <strong>agitá el celu</strong> o tocá el bloque de hielo para romperlo:
+            </p>
+            <div id="ice-block" class="ice-box">
+              <div id="ice-emoji" style="font-size:3rem; margin-bottom:6px;">🧊</div>
+              <div id="ice-status" style="font-size:0.88rem; font-weight:800; color:#E0F2FE;">Hielo intacto (0 / ${needed})</div>
+            </div>
+          </div>
+        `;
+
+        const iceEl = document.getElementById('ice-block');
+        const crack = () => {
+          hits++;
+          AudioManager.tap();
+          vibrate(35);
+          if (iceEl) {
+            iceEl.style.transform = `scale(${1 - hits * 0.02}) rotate(${hits % 2 === 0 ? 2 : -2}deg)`;
+            setTimeout(() => { if (iceEl) iceEl.style.transform = ''; }, 110);
+          }
+          const st = document.getElementById('ice-status');
+          if (st) st.textContent = `Rompiendo... (${Math.min(hits, needed)} / ${needed})`;
+
+          if (hits >= needed) {
+            window.removeEventListener('devicemotion', onMotion);
+            AudioManager.fanfare();
+            launchConfetti(55);
+            completeMission('m1');
+            body.innerHTML = `
+              <div style="text-align:center; display:flex; flex-direction:column; gap:12px;">
+                <div class="chip chip-green" style="align-self:center;">✅ ¡PISTA DESBLOQUEADA!</div>
+                <div style="background:rgba(255,92,147,0.16); border:1px solid var(--pink); border-radius:16px; padding:18px; font-size:1.05rem; font-weight:800; color:var(--beige);">
+                  Cumplo años en pleno invierno y soy de Leo ♌❄️
+                </div>
+                <button class="btn btn-beige" style="width:100%;" onclick="closeModal()">Guardar en Expediente</button>
+              </div>
+            `;
+          }
+        };
+
+        let lastShake = 0;
+        const onMotion = (ev) => {
+          const acc = ev.accelerationIncludingGravity;
+          if (!acc) return;
+          const mag = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+          if (mag > 25 && Date.now() - lastShake > 350) {
+            lastShake = Date.now();
+            crack();
+          }
+        };
+
+        if (iceEl) iceEl.addEventListener('click', crack);
+        window.addEventListener('devicemotion', onMotion);
+        activeCleanup = () => window.removeEventListener('devicemotion', onMotion);
+        currentGameAutoComplete = () => { hits = needed - 1; crack(); };
+      };
+
+      const onMove = (clientX) => {
+        const rect = canvas.getBoundingClientRect();
+        trayX = Math.max(trayW / 2, Math.min(W - trayW / 2, clientX - rect.left));
+      };
+
+      canvas.addEventListener('pointermove', e => onMove(e.clientX));
+      canvas.addEventListener('pointerdown', e => onMove(e.clientX));
+      window.addEventListener('resize', resize);
+
+      const loop = (ts) => {
+        if (finished) return;
+        ctx.clearRect(0, 0, W, H);
+
+        if (ts - lastSpawn > 720) {
+          lastSpawn = ts;
+          const isBad = Math.random() < 0.24;
+          items.push({
+            x: 24 + Math.random() * (W - 48),
+            y: -20,
+            vy: 1.4 + Math.random() * 0.9,
+            bad: isBad,
+            icon: isBad ? badIcons[Math.floor(Math.random() * badIcons.length)] : goodIcons[Math.floor(Math.random() * goodIcons.length)]
+          });
+        }
+
+        ctx.fillStyle = '#F5EFE6';
+        ctx.beginPath();
+        ctx.roundRect(trayX - trayW / 2, H - 34, trayW, 14, 7);
+        ctx.fill();
+        ctx.fillStyle = '#FF5C93';
+        ctx.fillRect(trayX - trayW / 2 + 8, H - 34, trayW - 16, 4);
+
+        ctx.font = '26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.y += it.vy;
+          ctx.fillText(it.icon, it.x, it.y);
+
+          const caught = it.y >= H - 44 && it.y <= H - 14 && Math.abs(it.x - trayX) <= trayW / 2 + 12;
+          if (caught) {
+            items.splice(i, 1);
+            if (it.bad) { score = Math.max(0, score - 1); AudioManager.bad(); vibrate(40); }
+            else { score++; AudioManager.tap(); vibrate(15); }
+            const scEl = document.getElementById('m1-score');
+            if (scEl) scEl.textContent = score;
+            if (score >= targetScore) { showIceBreakStep(); return; }
+          } else if (it.y > H + 26) {
+            items.splice(i, 1);
+          }
+        }
+        rafId = requestAnimationFrame(loop);
+      };
+
+      rafId = requestAnimationFrame(loop);
+      activeCleanup = () => {
+        finished = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', resize);
+      };
+      currentGameAutoComplete = showIceBreakStep;
+    }
+
+    /* MISIÓN 2: MEMOTEST PLAYERO (4x4) */
+    function launchM2Memotest() {
+      const icons = ['🏖️', '🥨', '💻', '⌚', '🐾', '🕶️', '🥤', '🐚'];
+      const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+
+      openModal('🏖️ Misión 2 • Memotest Playero', `
+        <p style="font-size:0.82rem; color:var(--sand); margin-bottom:8px;">
+          Encontrá los 8 pares para destrabar la pista de hoy.
+        </p>
+        <div style="font-size:0.8rem; font-weight:800; color:var(--pink-pastel); margin-bottom:6px;">
+          Pares encontrados: <span id="m2-pairs">0</span> / 8
+        </div>
+        <div class="memo-grid" id="memo-grid">
+          ${deck.map((ic, idx) => `
+            <div class="memo-card" data-idx="${idx}" data-ic="${ic}">
+              <div class="memo-inner">
+                <div class="memo-face memo-front">🌊</div>
+                <div class="memo-face memo-back" style="font-size:1.55rem;">${ic}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+
+      let first = null;
+      let lock = false;
+      let matched = 0;
+
+      const winM2 = () => {
+        AudioManager.fanfare();
+        launchConfetti(55);
+        completeMission('m2');
+        document.getElementById('modal-body').innerHTML = `
+          <div style="text-align:center; display:flex; flex-direction:column; gap:12px;">
+            <div class="chip chip-green" style="align-self:center;">✅ ¡PISTA DESBLOQUEADA!</div>
+            <div style="background:rgba(255,92,147,0.16); border:1px solid var(--pink); border-radius:16px; padding:18px; font-size:0.96rem; font-weight:700; color:var(--beige); line-height:1.45;">
+              Gemini y yo nos tomamos el atrevimiento de meterle horas para que quede bonito, pero como verás me gusta el mundo de la computación 💻
+            </div>
+            <button class="btn btn-beige" style="width:100%;" onclick="closeModal()">Guardar en Expediente</button>
+          </div>
+        `;
+      };
+
+      document.querySelectorAll('#memo-grid .memo-card').forEach(card => {
+        card.addEventListener('click', () => {
+          if (lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          card.classList.add('flipped');
+          AudioManager.tap();
+
+          if (!first) { first = card; return; }
+
+          if (first.dataset.ic === card.dataset.ic) {
+            first.classList.add('matched');
+            card.classList.add('matched');
+            matched++;
+            AudioManager.good();
+            vibrate(20);
+            const el = document.getElementById('m2-pairs');
+            if (el) el.textContent = matched;
+            first = null;
+            if (matched === 8) setTimeout(winM2, 420);
+          } else {
+            lock = true;
+            const prev = first;
+            first = null;
+            setTimeout(() => {
+              prev.classList.remove('flipped');
+              card.classList.remove('flipped');
+              lock = false;
+            }, 620);
+          }
+        });
+      });
+
+      currentGameAutoComplete = winM2;
+    }
+
+    /* MISIÓN 3: RASPADITA EN LA ARENA */
+    function launchM3Raspadita() {
+      openModal('🐚 Misión 3 • Raspadita en la Arena', `
+        <p style="font-size:0.82rem; color:var(--sand); margin-bottom:10px;">
+          Pasá el dedo sobre la arena para descubrir la pista escondida debajo.
+        </p>
+        <div class="scratch-wrap">
+          <div class="scratch-secret">
+            <div style="font-size:1.8rem; margin-bottom:6px;">🎧📞</div>
+            <div style="font-size:0.94rem; font-weight:800; color:var(--beige); line-height:1.35;">
+              No compartimos tantas charlas mano a mano, pero soy habitual oyente de tus llamadas con clientes
+            </div>
+          </div>
+          <canvas id="scratch-canvas"></canvas>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+          <span id="m3-pct" style="font-size:0.8rem; font-weight:800; color:var(--sand);">Raspado: 0%</span>
+          <button id="m3-done-btn" class="btn btn-beige hidden" style="padding:8px 14px; font-size:0.8rem;" onclick="closeModal()">Guardar en Expediente</button>
+        </div>
+      `);
+
+      const canvas = document.getElementById('scratch-canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(240, Math.floor(rect.width));
+      canvas.height = Math.max(180, Math.floor(rect.height));
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#E6D5C3');
+      grad.addColorStop(1, '#C5A989');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < 320; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(120,85,55,0.22)' : 'rgba(255,255,255,0.25)';
+        ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 2.5, 2.5);
+      }
+      ctx.fillStyle = '#3F2E21';
+      ctx.font = 'bold 16px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🏖️ Raspá la arena con el dedo 🏖️', canvas.width / 2, canvas.height / 2);
+
+      let drawing = false;
+      let won = false;
+      let strokes = 0;
+
+      const winM3 = () => {
+        if (won) return;
+        won = true;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        AudioManager.fanfare();
+        launchConfetti(50);
+        completeMission('m3');
+        const el = document.getElementById('m3-pct');
+        if (el) el.textContent = '✅ ¡Pista revelada!';
+        const btn = document.getElementById('m3-done-btn');
+        if (btn) btn.classList.remove('hidden');
+      };
+
+      function scratch(cx, cy) {
+        if (won) return;
+        const r = canvas.getBoundingClientRect();
+        const x = (cx - r.left) * (canvas.width / r.width);
+        const y = (cy - r.top) * (canvas.height / r.height);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        strokes++;
+        if (strokes % 6 === 0) {
+          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let cleared = 0;
+          const step = 16;
+          for (let i = 3; i < data.length; i += 4 * step) {
+            if (data[i] === 0) cleared++;
+          }
+          const total = data.length / (4 * step);
+          const pct = Math.min(100, Math.round((cleared / total) * 100));
+          const el = document.getElementById('m3-pct');
+          if (el) el.textContent = `Raspado: ${pct}%`;
+          if (pct > 55) winM3();
+        }
+      }
+
+      const onUp = () => { drawing = false; };
+      canvas.addEventListener('pointerdown', e => { drawing = true; scratch(e.clientX, e.clientY); });
+      canvas.addEventListener('pointermove', e => { if (drawing) scratch(e.clientX, e.clientY); });
+      window.addEventListener('pointerup', onUp);
+      activeCleanup = () => window.removeEventListener('pointerup', onUp);
+      currentGameAutoComplete = winM3;
+    }
+
+    /* MISIÓN 4: EL AHORCADO SECRETO ("MENTIRA") */
+    let confessionStep = 0;
+    let alarmCutoffTimer = null;
+    let preScareInterval = null;
+
+    function launchM4Hangman() {
+      const word = 'MENTIRA';
+      const guessed = new Set();
+      let errors = 0;
+      const maxErrors = 6;
+      const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+
+      const renderHangman = () => {
+        const blanks = word.split('').map(ch => `
+          <div class="hm-letter">${guessed.has(ch) ? ch : ''}</div>
+        `).join('');
+
+        const keys = alphabet.map(ch => {
+          const isUsed = guessed.has(ch);
+          const cls = isUsed ? (word.includes(ch) ? 'used-ok' : 'used-bad') : '';
+          return `<button class="hm-key ${cls}" data-key="${ch}" ${isUsed ? 'disabled' : ''}>${ch}</button>`;
+        }).join('');
+
+        openModal('🚨 Misión 4 • Palabra Clasificada', `
+          <p style="font-size:0.82rem; color:var(--sand); margin-bottom:8px;">
+            Adiviná la palabra secreta de 7 letras para desencriptar la transmisión del lunes.
+          </p>
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; color:var(--pink-pastel); margin-bottom:6px;">
+            <span>Intentos fallidos: ${errors} / ${maxErrors}</span>
+            <span>Pista: algo que no era verdad</span>
+          </div>
+          <div class="hangman-blanks">${blanks}</div>
+          <div class="hm-keyboard" id="hm-keyboard">${keys}</div>
+        `);
+
+        document.querySelectorAll('#hm-keyboard .hm-key').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ch = btn.getAttribute('data-key');
+            if (guessed.has(ch)) return;
+            guessed.add(ch);
+            if (word.includes(ch)) AudioManager.good();
+            else { errors++; AudioManager.bad(); vibrate(35); }
+
+            const won = word.split('').every(c => guessed.has(c));
+            if (won) { closeModal(); startWarningSequence(); }
+            else if (errors >= maxErrors) {
+              showToast('😅 Te quedaste sin intentos, ¡probá de nuevo!');
+              setTimeout(launchM4Hangman, 650);
+            } else { renderHangman(); }
+          });
+        });
+
+        currentGameAutoComplete = () => { closeModal(); startWarningSequence(); };
+      };
+
+      renderHangman();
+    }
+
+    function stopAlarmEffects() {
+      AudioManager.stopSiren();
+      if (alarmCutoffTimer) { clearTimeout(alarmCutoffTimer); alarmCutoffTimer = null; }
+      const overlay = document.getElementById('warning-overlay');
+      const vig = document.getElementById('warning-vignette');
+      if (overlay) overlay.classList.remove('screen-shake');
+      if (vig) vig.classList.add('hidden');
+    }
+
+    function startWarningSequence() {
+      confessionStep = 0;
+      if (preScareInterval) clearInterval(preScareInterval);
+      stopAlarmEffects();
+      AudioManager.stopMusic();
+
+      const overlay = document.getElementById('warning-overlay');
+      const phase1 = document.getElementById('warning-phase-1');
+      const phase2 = document.getElementById('warning-phase-2');
+      const hTop = document.getElementById('hazard-top');
+      const hBot = document.getElementById('hazard-bottom');
+      const numEl = document.getElementById('pre-scare-countdown');
+
+      overlay.classList.remove('hidden');
+      phase1.classList.remove('hidden');
+      phase2.classList.add('hidden');
+      hTop.classList.add('hidden');
+      hBot.classList.add('hidden');
+
+      let count = 3;
+      numEl.textContent = '3';
+      AudioManager.tick();
+      vibrate(40);
+
+      preScareInterval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = String(count);
+          AudioManager.tick();
+          vibrate(40);
+        } else {
+          clearInterval(preScareInterval);
+          preScareInterval = null;
+          triggerRedAlertImpact();
+        }
+      }, 1000);
+    }
+
+    function triggerRedAlertImpact() {
+      const overlay = document.getElementById('warning-overlay');
+      document.getElementById('warning-phase-1').classList.add('hidden');
+      document.getElementById('warning-phase-2').classList.remove('hidden');
+      document.getElementById('warning-vignette').classList.remove('hidden');
+      document.getElementById('hazard-top').classList.remove('hidden');
+      document.getElementById('hazard-bottom').classList.remove('hidden');
+      overlay.classList.add('screen-shake');
+
+      AudioManager.startSiren();
+      vibrate([120, 60, 120, 60, 160]);
+
+      confessionStep = 0;
+      renderConfessionStep();
+      alarmCutoffTimer = setTimeout(() => { stopAlarmEffects(); }, 2500);
+    }
+
+    function renderConfessionStep() {
+      const badge = document.getElementById('warning-badge');
+      const txt = document.getElementById('cinematic-text');
+      const btn = document.getElementById('cinematic-next-btn');
+
+      if (confessionStep === 0) {
+        badge.textContent = '🚨 ALERTA DEL SISTEMA';
+        txt.innerHTML = `<div style="color:#FCA5A5; font-size:0.95rem; letter-spacing:0.08em; margin-bottom:8px;">SISTEMA COMPROMETIDO</div><div style="color:#FFFFFF; font-size:clamp(1.3rem, 5.5vw, 1.65rem);">CONFESIÓN DESBLOQUEADA</div>`;
+        btn.textContent = 'Leer transmisión →';
+      } else if (confessionStep === 1) {
+        badge.textContent = '🔴 TRANSMISIÓN ENCRIPTADA';
+        txt.innerHTML = `<div>Una de las pistas que te di al principio era</div><div style="color:var(--pink-pastel); font-size:1.7rem; margin-top:6px;">FALSA.</div>`;
+        btn.textContent = 'Siguiente →';
+      } else if (confessionStep === 2) {
+        badge.textContent = '🔴 TRANSMISIÓN ENCRIPTADA';
+        txt.innerHTML = `<div>Tuve que mentirte porque pensé que ya sospechabas...</div>`;
+        btn.textContent = 'Siguiente →';
+      } else {
+        badge.textContent = '🔴 TRANSMISIÓN ENCRIPTADA';
+        txt.innerHTML = `<div>¿Cuál habrá sido la mentira?</div><div style="color:var(--sand); font-size:1rem; margin-top:10px; font-weight:600;">Muy pronto se revela todo. Guardate tus sospechas...</div>`;
+        btn.textContent = 'Guardar en mi Expediente 📁';
+      }
+    }
+
+    function advanceConfessionStep() {
+      stopAlarmEffects();
+      AudioManager.tap();
+      confessionStep++;
+      if (confessionStep <= 3) {
+        renderConfessionStep();
+      } else {
+        document.getElementById('warning-overlay').classList.add('hidden');
+        completeMission('m4');
+        if (soundEnabled) AudioManager.playScene('hub');
+        showToast('📁 Confesión guardada en tu Expediente');
+      }
+    }
+
+    /* MISIÓN 5 (BONUS MARTES 22): SINTONIZADOR DE FRECUENCIA (11.00 MHz) + BARRA 99% */
+    function launchMRadio() {
+      const TARGET = 1100; // 11.00 MHz (enteros x100 para cero errores de decimales)
+      let current = 1064;
+      let locked = false;
+      let waveInterval = null;
+      let trollInterval = null;
+      let trollMsgInterval = null;
+
+      openModal('📡 Misión 5 • Frecuencia Interceptada', `
+        <p style="font-size:0.82rem; color:var(--sand); margin-bottom:10px;">
+          Interceptamos una señal cerca tuyo. Mové el dial (y usá el ajuste fino) hasta clavar la frecuencia exacta al <strong>100%</strong>.
+        </p>
+        <div class="radio-deck">
+          <div class="radio-screen">
+            <div style="font-size:0.7rem; font-weight:800; color:var(--text-muted); letter-spacing:0.08em;">RECEPTOR ONDA CORTA</div>
+            <div class="radio-freq-readout" id="radio-freq-val">10.64 MHz</div>
+            <div class="radio-wave-bars" id="radio-wave-bars">
+              ${Array.from({ length: 14 }).map(() => '<span class="radio-wave-bar"></span>').join('')}
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:800; margin-bottom:4px;">
+              <span style="color:var(--sand);">Estabilidad de señal</span>
+              <span id="radio-sig-pct" style="color:var(--aqua);">0%</span>
+            </div>
+            <div class="radio-signal-track"><div class="radio-signal-fill" id="radio-sig-fill"></div></div>
+          </div>
+
+          <div class="radio-glitch-preview" id="radio-glitch-preview">
+            ··· estática ··· mové el dial para buscar la transmisión ···
+          </div>
+
+          <input type="range" id="radio-slider" class="radio-slider" min="1050" max="1150" step="1" value="${current}" />
+
+          <div class="radio-fine-row">
+            <button type="button" class="radio-fine-btn" id="radio-minus">− 0.01 MHz</button>
+            <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">AJUSTE FINO</span>
+            <button type="button" class="radio-fine-btn" id="radio-plus">+ 0.01 MHz</button>
+          </div>
+        </div>
+      `);
+
+      const slider = document.getElementById('radio-slider');
+      const freqEl = document.getElementById('radio-freq-val');
+      const pctEl = document.getElementById('radio-sig-pct');
+      const fillEl = document.getElementById('radio-sig-fill');
+      const previewEl = document.getElementById('radio-glitch-preview');
+      const bars = Array.from(document.querySelectorAll('#radio-wave-bars .radio-wave-bar'));
+
+      const showRadioWin = () => {
+        if (locked) return;
+        locked = true;
+        if (waveInterval) { clearInterval(waveInterval); waveInterval = null; }
+        AudioManager.fanfare();
+        vibrate([40, 50, 90]);
+        launchConfetti(60);
+        completeMission('m_radio');
+
+        const body = document.getElementById('modal-body');
+        body.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:12px; text-align:center;">
+            <div class="chip chip-green" style="align-self:center;">📡 SEÑAL DETECTADA • 11.00 MHz</div>
+            <div style="background:rgba(45,212,191,0.12); border:1px solid var(--aqua); border-radius:16px; padding:16px; font-size:0.9rem; font-weight:700; color:var(--beige); line-height:1.48; text-align:left;">
+              📡 Señal detectada (11.00 MHz). Tiene cara pero no habla, camina en círculos sin pies y es quien siempre te apura. Solo dos veces al día sus manos se encuentran arriba de todo, dejá que la frecuencia te guíe. Nos vemos mañana...
+            </div>
+
+            <div class="troll-loader-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:800; color:var(--gold);">
+                <span>🎁 Regalo cargando...</span>
+                <span id="troll-pct">0%</span>
+              </div>
+              <div class="troll-track"><div class="troll-fill" id="troll-fill"></div></div>
+              <div id="troll-sub" style="font-size:0.74rem; color:var(--sand);">Conectando con el servidor del TAI...</div>
+            </div>
+
+            <button class="btn btn-beige" style="width:100%;" onclick="closeModal()">Guardar en Expediente</button>
+          </div>
+        `;
+
+        let pct = 0;
+        const fill = document.getElementById('troll-fill');
+        const pctTxt = document.getElementById('troll-pct');
+        const subTxt = document.getElementById('troll-sub');
+        const subs = [
+          'Casi... mentira 😏',
+          'Calculando paciencia...',
+          'Falta poquito (hasta mañana a las 11:00)...',
+          'No refresques, sigue en 99% igual 👀',
+          'Esperando al miércoles 23...'
+        ];
+        let subIdx = 0;
+
+        trollInterval = setInterval(() => {
+          if (pct < 92) pct += Math.floor(Math.random() * 14) + 8;
+          else if (pct < 99) pct += 1;
+          pct = Math.min(99, pct);
+          if (fill) fill.style.width = pct + '%';
+          if (pctTxt) pctTxt.textContent = pct + '%';
+          if (pct === 99) {
+            clearInterval(trollInterval);
+            trollInterval = null;
+            if (subTxt) subTxt.textContent = subs[0];
+            trollMsgInterval = setInterval(() => {
+              subIdx = (subIdx + 1) % subs.length;
+              if (subTxt) subTxt.textContent = subs[subIdx];
+            }, 3400);
+          }
+        }, 210);
+      };
+
+      const updateUI = (val) => {
+        if (locked) return;
+        current = Math.max(1050, Math.min(1150, parseInt(val, 10) || 1064));
+        if (slider) slider.value = current;
+        if (freqEl) freqEl.textContent = (current / 100).toFixed(2) + ' MHz';
+
+        const dist = Math.abs(current - TARGET);
+        const sig = Math.max(0, Math.round(100 - dist * 2.5));
+        if (pctEl) pctEl.textContent = sig + '%';
+        if (fillEl) fillEl.style.width = sig + '%';
+
+        if (previewEl) {
+          if (dist === 0) {
+            previewEl.style.filter = 'none';
+            previewEl.textContent = '✅ ¡SEÑAL ESTABILIZADA! Desencriptando...';
+            setTimeout(showRadioWin, 320);
+          } else if (dist <= 4) {
+            previewEl.style.filter = `blur(${dist * 0.45}px)`;
+            previewEl.textContent = '📡 ¡Casi! Estás pegada a la frecuencia... usá el ajuste fino.';
+          } else if (dist <= 15) {
+            previewEl.style.filter = 'blur(1.4px)';
+            previewEl.textContent = '··· señal detectada ··· acercándote ···';
+          } else {
+            previewEl.style.filter = 'blur(2.2px)';
+            previewEl.textContent = '··· estática ··· seguí buscando la frecuencia ···';
+          }
+        }
+      };
+
+      waveInterval = setInterval(() => {
+        if (locked) return;
+        const dist = Math.abs(current - TARGET);
+        const factor = Math.max(0.18, 1 - dist / 45);
+        bars.forEach(b => {
+          const h = 4 + Math.round(Math.random() * 22 * factor);
+          b.style.height = h + 'px';
+        });
+      }, 120);
+
+      slider.addEventListener('input', e => { updateUI(e.target.value); });
+      document.getElementById('radio-minus').addEventListener('click', () => { AudioManager.tap(); vibrate(12); updateUI(current - 1); });
+      document.getElementById('radio-plus').addEventListener('click', () => { AudioManager.tap(); vibrate(12); updateUI(current + 1); });
+
+      updateUI(current);
+
+      activeCleanup = () => {
+        if (waveInterval) clearInterval(waveInterval);
+        if (trollInterval) clearInterval(trollInterval);
+        if (trollMsgInterval) clearInterval(trollMsgInterval);
+      };
+      currentGameAutoComplete = showRadioWin;
+    }
+
+    /* MISIÓN FINAL: LA CAJA FUERTE (CERRADURA 3 ANILLOS + CRYPTEX 3 RUEDAS) */
+    function launchM5Safe() {
+      if (state.finalUnlocked) { FinalWrapped.open(); return; }
+      if (state.m5DialDone) { renderM5Cryptex(); return; }
+
+      openModal('🔐 Misión Final • Paso 1: Cerradura Digital', `
+        <p style="font-size:0.82rem; color:var(--sand); margin-bottom:10px;">
+          Frená la aguja dentro de la zona rosa <strong>3 veces seguidas</strong> para generar el Código Digital (A).
+        </p>
+        <div class="safe-dial-wrap">
+          <div style="font-size:0.84rem; font-weight:800; color:var(--pink-pastel);">
+            Anillos destrabados: <span id="m5-rings">0</span> / 3
+          </div>
+          <canvas id="safe-canvas" width="245" height="245"></canvas>
+          <button id="safe-stop-btn" class="btn btn-primary" style="width:100%;">🔓 Detener aguja</button>
+        </div>
+      `);
+
+      const canvas = document.getElementById('safe-canvas');
+      const ctx = canvas.getContext('2d');
+      let ringsDone = 0;
+      let angle = 0;
+      let targetStart = Math.random() * Math.PI * 1.4;
+      const targetArc = 0.72;
+      let speed = 0.042;
+      let rafId = null;
+
+      const drawDial = () => {
+        ctx.clearRect(0, 0, 245, 245);
+        const cx = 122.5, cy = 122.5, r = 92;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+        ctx.fillStyle = '#14141B';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(245,239,230,0.2)';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.lineWidth = 16;
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, targetStart, targetStart + targetArc);
+        ctx.lineWidth = 18;
+        ctx.strokeStyle = '#FF5C93';
+        ctx.stroke();
+
+        const nx = cx + Math.cos(angle) * (r + 2);
+        const ny = cy + Math.sin(angle) * (r + 2);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(nx, ny);
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#FBBF24';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#F5EFE6';
+        ctx.fill();
+
+        angle = (angle + speed) % (Math.PI * 2);
+        rafId = requestAnimationFrame(drawDial);
+      };
+
+      rafId = requestAnimationFrame(drawDial);
+
+      const finishDial = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        state.m5DialDone = true;
+        saveState();
+        AudioManager.fanfare();
+        vibrate([40, 40, 60]);
+        renderM5Cryptex();
+      };
+
+      document.getElementById('safe-stop-btn').addEventListener('click', () => {
+        const norm = (angle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const end = targetStart + targetArc;
+        const hit = (norm >= targetStart && norm <= end) ||
+                    (end > Math.PI * 2 && norm <= (end - Math.PI * 2));
+        if (hit) {
+          ringsDone++;
+          AudioManager.good();
+          vibrate(25);
+          document.getElementById('m5-rings').textContent = ringsDone;
+          if (ringsDone >= 3) finishDial();
+          else { speed += 0.011; targetStart = Math.random() * Math.PI * 1.4; }
+        } else {
+          AudioManager.bad();
+          vibrate(60);
+          showToast('Casi... ¡intentá frenar justo en el rosa!');
+        }
+      });
+
+      activeCleanup = () => { if (rafId) cancelAnimationFrame(rafId); };
+      currentGameAutoComplete = finishDial;
+    }
+
+    function renderM5Cryptex() {
+      const letters = ['A', 'A', 'A'];
+      openModal('🎁 Misión Final • Paso 2: Código del Regalo', `
+        <div style="display:flex; flex-direction:column; gap:10px; text-align:center;">
+          <div class="chip chip-green" style="align-self:center;">✅ Código Digital (A): TAI-23</div>
+          <p style="font-size:0.83rem; color:var(--sand);">
+            Ahora girá las 3 ruedas (o escribí directo) con las <strong>3 letras que vinieron en tu regalo</strong>:
+          </p>
+
+          <div class="cryptex-row">
+            ${[0, 1, 2].map(i => `
+              <div class="cryptex-wheel">
+                <button class="wheel-arrow" data-w="${i}" data-dir="1">▲</button>
+                <input class="wheel-letter" id="wheel-input-${i}" maxlength="1" value="A" aria-label="Letra ${i + 1}" />
+                <button class="wheel-arrow" data-w="${i}" data-dir="-1">▼</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <button id="cryptex-submit-btn" class="btn btn-primary" style="width:100%;">
+            🔓 Abrir TAI Wrapped Final
+          </button>
+          <p id="cryptex-err" class="hidden" style="color:#FCA5A5; font-size:0.8rem; font-weight:700;">
+            Ese código no coincide. Revisá bien las 3 letras del regalo.
+          </p>
+        </div>
+      `);
+
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const setLetter = (i, ch) => {
+        const up = String(ch || 'A').toUpperCase().replace(/[^A-Z]/g, '');
+        letters[i] = up ? up[0] : 'A';
+        const inp = document.getElementById(`wheel-input-${i}`);
+        if (inp) inp.value = letters[i];
+      };
+
+      document.querySelectorAll('.wheel-arrow').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.w, 10);
+          const dir = parseInt(btn.dataset.dir, 10);
+          const curIdx = alphabet.indexOf(letters[i]);
+          const nextIdx = (curIdx + dir + alphabet.length) % alphabet.length;
+          setLetter(i, alphabet[nextIdx]);
+          AudioManager.tap();
+          vibrate(15);
+        });
+      });
+
+      [0, 1, 2].forEach(i => {
+        const inp = document.getElementById(`wheel-input-${i}`);
+        inp.addEventListener('input', e => {
+          const val = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+          if (val) {
+            setLetter(i, val[val.length - 1]);
+            if (i < 2) document.getElementById(`wheel-input-${i + 1}`).focus();
+          }
+        });
+      });
+
+      const unlockFinal = () => {
+        state.finalUnlocked = true;
+        saveState();
+        completeMission('m5');
+        closeModal();
+        AudioManager.fanfare();
+        launchConfetti(90);
+        notifyWebhook('Caja Fuerte Abierta', 'Agos ingresó el código del regalo y destrabó el Wrapped Final.');
+        FinalWrapped.open();
+      };
+
+      document.getElementById('cryptex-submit-btn').addEventListener('click', () => {
+        const code = [0, 1, 2].map(i => (document.getElementById(`wheel-input-${i}`).value || '').toUpperCase().trim()).join('');
+        if (djb2Hash(code) === EXPECTED_GIFT_HASH) {
+          unlockFinal();
+        } else {
+          AudioManager.bad();
+          vibrate([50, 40, 50]);
+          const err = document.getElementById('cryptex-err');
+          if (err) err.classList.remove('hidden');
+        }
+      });
+
+      currentGameAutoComplete = unlockFinal;
+    }
+
+    /* =========================================================
+       VISTA 3: TAI WRAPPED FINAL
+       ========================================================= */
+    const FinalWrapped = (() => {
+      let idx = 0;
+      let timers = [];
+
+      function clearTimers() { timers.forEach(t => clearTimeout(t)); timers = []; }
+      function schedule(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
+
+      function open() {
+        closeModal();
+        closeSuspectsView();
+        document.getElementById('view-audio-gate').classList.add('hidden');
+        document.getElementById('view-wrapped-initial').classList.add('hidden');
+        document.getElementById('view-hub').classList.add('hidden');
+        document.getElementById('view-wrapped-final').classList.remove('hidden');
+
+        idx = 0;
+        const prog = document.getElementById('final-progress');
+        prog.innerHTML = '';
+        for (let i = 0; i < 5; i++) {
+          const seg = document.createElement('div');
+          seg.className = 'progress-seg';
+          seg.innerHTML = '<div class="progress-fill"></div>';
+          prog.appendChild(seg);
+        }
+
+        render();
+        if (soundEnabled) AudioManager.playScene('final');
+        launchConfetti(60);
+      }
+
+      function close() {
+        clearTimers();
+        document.getElementById('view-wrapped-final').classList.add('hidden');
+        goToHub();
+      }
+
+      function runSpotlight() {
+        clearTimers();
+        const beam = document.getElementById('spotlight-beam');
+        const falseWrap = document.getElementById('spotlight-false-wrap');
+        const trueBox = document.getElementById('spotlight-true-box');
+        if (!beam || !falseWrap || !trueBox) return;
+
+        beam.style.opacity = '0';
+        falseWrap.style.opacity = '0';
+        falseWrap.classList.remove('struck');
+        trueBox.classList.add('hidden');
+
+        schedule(() => { beam.style.opacity = '0.42'; falseWrap.style.opacity = '0.92'; vibrate([30, 120, 30]); }, 280);
+        schedule(() => { beam.style.opacity = '0.12'; AudioManager.tick(); }, 1150);
+        schedule(() => { beam.style.opacity = '0.68'; }, 1320);
+        schedule(() => { beam.style.opacity = '0.18'; AudioManager.tick(); }, 1680);
+        schedule(() => { beam.style.opacity = '1'; falseWrap.classList.add('struck'); vibrate([45, 50, 90]); }, 1900);
+        schedule(() => { trueBox.classList.remove('hidden'); AudioManager.fanfare(); launchConfetti(75); }, 2350);
+      }
+
+      function renderBetSection() {
+        const form = document.getElementById('bet-form');
+        const ticketWrap = document.getElementById('bet-ticket-wrap');
+        const chipsEl = document.getElementById('bet-quick-chips');
+
+        if (state.finalGuess) {
+          form.classList.add('hidden');
+          ticketWrap.classList.remove('hidden');
+          document.getElementById('ticket-name').textContent = state.finalGuess;
+          document.getElementById('ticket-time').textContent = state.finalGuessTime || 'Registrado • TAI 2026';
+        } else {
+          form.classList.remove('hidden');
+          ticketWrap.classList.add('hidden');
+          const topList = state.suspects.filter(s => s.status === 'top');
+
+          chipsEl.innerHTML = topList.length > 0
+            ? topList.map(s => `
+                <button type="button" class="bet-chip" onclick="document.getElementById('bet-input').value='${escapeHtml(s.name)}'; AudioManager.tap();">
+                  🎯 ${escapeHtml(s.name)}
+                </button>
+              `).join('')
+            : '';
+        }
+      }
+
+      function render() {
+        clearTimers();
+        const slides = document.querySelectorAll('[data-final-slide]');
+        const segs = document.querySelectorAll('#final-progress .progress-seg');
+
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        segs.forEach((seg, i) => {
+          seg.classList.toggle('done', i < idx);
+          seg.classList.toggle('active', i === idx);
+        });
+
+        document.getElementById('final-slide-counter').textContent = `${idx + 1} / 5`;
+        document.getElementById('final-prev-btn').style.visibility = idx === 0 ? 'hidden' : 'visible';
+        document.getElementById('final-next-btn').textContent = idx === 4 ? 'Volver al Menú' : 'Siguiente →';
+
+        if (idx === 2) runSpotlight();
+        if (idx === 4) renderBetSection();
+      }
+
+      function prev() { if (idx > 0) { AudioManager.tap(); idx--; render(); } }
+      function next() { AudioManager.tap(); if (idx < 4) { idx++; render(); } else { close(); } }
+
+      function submitBet() {
+        const input = document.getElementById('bet-input');
+        const val = (input ? input.value : '').trim();
+        if (!val) { showToast('Escribí o elegí un nombre antes de registrar 😉'); return; }
+        const now = getArgentinaDateObj();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        state.finalGuess = val;
+        state.finalGuessTime = `Registrado el 23/12 a las ${hh}:${mm} hs`;
+        saveState();
+        AudioManager.fanfare();
+        launchConfetti(100);
+        notifyWebhook('🎯 Apuesta Final Registrada', `Agos apostó que su TAI es: **${val}**`);
+        renderBetSection();
+      }
+
+      function downloadTicketPNG() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1080;
+          canvas.height = 1920;
+          const ctx = canvas.getContext('2d');
+
+          const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+          bg.addColorStop(0, '#0F0F14');
+          bg.addColorStop(0.5, '#291527');
+          bg.addColorStop(1, '#1A151B');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, 1080, 1920);
+
+          const glow = ctx.createRadialGradient(540, 420, 40, 540, 420, 520);
+          glow.addColorStop(0, 'rgba(255, 92, 147, 0.35)');
+          glow.addColorStop(1, 'transparent');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, 1080, 1920);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#F472B6';
+          ctx.font = 'bold 42px sans-serif';
+          ctx.fillText('TAI WRAPPED 2026 • AGOS', 540, 230);
+
+          ctx.fillStyle = '#F5EFE6';
+          ctx.font = '900 76px sans-serif';
+          ctx.fillText('TICKET DE DETECTIVE', 540, 340);
+
+          const cardGrad = ctx.createLinearGradient(110, 460, 970, 1420);
+          cardGrad.addColorStop(0, '#F5EFE6');
+          cardGrad.addColorStop(0.5, '#F9A8D4');
+          cardGrad.addColorStop(1, '#FDE68A');
+          ctx.fillStyle = cardGrad;
+          ctx.beginPath();
+          ctx.roundRect(110, 460, 860, 960, 48);
+          ctx.fill();
+
+          ctx.fillStyle = '#141418';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText('SOSPECHOSO PRINCIPAL REGISTRADO:', 540, 620);
+
+          ctx.font = '900 92px sans-serif';
+          ctx.fillText((state.finalGuess || 'MISTERIO').slice(0, 18), 540, 770);
+
+          ctx.font = '600 32px sans-serif';
+          ctx.fillStyle = '#3F3F46';
+          ctx.fillText(state.finalGuessTime || 'TAI 2026', 540, 860);
+
+          ctx.strokeStyle = 'rgba(20,20,24,0.22)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(190, 950);
+          ctx.lineTo(890, 950);
+          ctx.stroke();
+
+          ctx.fillStyle = '#141418';
+          ctx.font = 'bold 38px sans-serif';
+          ctx.fillText(`Misiones completadas: ${state.completedMissions.length} / 6`, 540, 1080);
+          ctx.fillText('Rango: Detective Nivel Playa 🏖️', 540, 1170);
+
+          ctx.font = 'italic 32px sans-serif';
+          ctx.fillText('Levantá la vista y fijate quién se ríe nervioso...', 540, 1320);
+
+          ctx.fillStyle = '#E6D5C3';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText('✨ Amigo Invisible • Diciembre 2026 ✨', 540, 1660);
+
+          const link = document.createElement('a');
+          link.download = 'ticket-tai-agos-2026.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('📸 Ticket descargado');
+        } catch (e) {
+          showToast('No se pudo generar la imagen en este navegador.');
+        }
+      }
+
+      return { open, close, prev, next, runSpotlight, submitBet, downloadTicketPNG };
+    })();
+
+    /* =========================================================
+       PANEL QA SECRETO (5 TAPS EN EL LOGO O ?admin=1)
+       ========================================================= */
+    function handleSecretLogoTap() {
+      logoTaps++;
+      clearTimeout(logoTimer);
+      logoTimer = setTimeout(() => { logoTaps = 0; }, 2200);
+      if (logoTaps >= 5) {
+        logoTaps = 0;
+        toggleAdminBar(true);
+        showToast('🛠️ Panel QA activado');
+      }
+    }
+
+    function toggleAdminBar(show) {
+      const bar = document.getElementById('admin-bar');
+      if (bar) bar.classList.toggle('hidden', !show);
+    }
+
+    function setSimDate(iso) {
+      simulatedDateISO = iso;
+      document.querySelectorAll('[data-simdate]').forEach(btn => {
+        const val = btn.getAttribute('data-simdate') || null;
+        btn.classList.toggle('active', val === simulatedDateISO);
+      });
+      updateSkyTheme();
+      renderHub();
+      updateCountdowns();
+      if (!document.getElementById('view-hub').classList.contains('hidden')) {
+        showDailyNotification(true);
+      }
+      showToast(iso ? `📅 Fecha simulada: ${iso.slice(0, 10)}` : '📅 Fecha real restaurada');
+    }
+
+    function adminAutoCompleteCurrentGame() {
+      if (typeof currentGameAutoComplete === 'function') currentGameAutoComplete();
+      else showToast('Abrí un minijuego primero para auto-completarlo.');
+    }
+
+    function adminResetChatDaily() {
+      state.lastChatDate = '';
+      saveState();
+      showToast('💬 Chat diario reseteado');
+    }
+
+    function adminResetAll() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = { ...DEFAULT_STATE, suspects: buildDefaultSuspects() };
+      simulatedDateISO = null;
+      saveState();
+      openPreAudioGate();
+      showToast('🗑️ Todo reseteado desde cero');
+    }
+
+    /* =========================================================
+       INICIALIZACIÓN AL CARGAR LA VENTANA
+       ========================================================= */
+    window.onload = function () {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') toggleAdminBar(true);
+      updateSkyTheme();
+      initStarsAndSnacks();
+      syncSoundUI();
+      updateHubSuspectsBadge();
+      updateCountdowns();
+      countdownTimer = setInterval(updateCountdowns, 1000);
+    };
+  </script>
+</body>
+</html>
